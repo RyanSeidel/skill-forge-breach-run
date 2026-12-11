@@ -3,10 +3,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/audio_service.dart';
-import '../theme.dart';
-import '../widgets/cyber_background.dart';
+import '../themes/game_theme.dart';
+import '../widgets/game_button.dart';
 import '../widgets/glitch_text.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/themed_backdrop.dart';
 
 /// Placeholder for game modes that need the question bank.
 class ComingSoonScreen extends StatelessWidget {
@@ -16,6 +16,7 @@ class ComingSoonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.gt;
     void back() => Navigator.of(context).pop();
 
     return Scaffold(
@@ -31,7 +32,7 @@ class ComingSoonScreen extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const CyberBackground(intensity: 0.7),
+              const ThemedBackground(dim: 0.3),
               Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -40,22 +41,23 @@ class ComingSoonScreen extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        GlitchText(title, style: displayFont(size: 52)),
+                        GlitchText(title, style: t.display(size: 52)),
                         const SizedBox(height: 16),
                         Text(
                           '// MODULE UNDER CONSTRUCTION',
-                          style: monoFont(size: 18, color: AppColors.yellow),
+                          style: t.mono(size: 18, color: t.warn)
+                              .copyWith(shadows: t.glow(t.warn, strength: 0.5)),
                         )
                             .animate(onPlay: (c) => c.repeat(reverse: true))
                             .fade(begin: 0.35, duration: 700.ms),
                         const SizedBox(height: 10),
                         Text(
                           'Plug in the question bank to unlock this mode.',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(color: AppColors.textDim),
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: t.text, shadows: t.glow(t.bg, strength: 0.6)),
                         ),
                         const SizedBox(height: 44),
-                        NeonButton(
+                        GameButton(
                           label: 'BACK',
                           icon: Icons.arrow_back_rounded,
                           width: 240,
@@ -72,9 +74,9 @@ class ComingSoonScreen extends StatelessWidget {
                 left: 24,
                 bottom: 18,
                 child: Text('ESC  BACK',
-                    style: monoFont(size: 13, color: AppColors.textDim)),
+                    style: t.mono(size: 13, color: t.textDim)),
               ),
-              const CrtOverlay(),
+              const ThemedOverlay(),
             ],
           ),
         ),

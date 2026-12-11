@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/loading_screen.dart';
-import 'theme.dart';
-import 'widgets/cyber_background.dart';
+import 'themes/game_theme.dart';
+import 'themes/themes.dart';
+import 'widgets/parallax.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ThemeController.load(); // restore the player's saved theme
   runApp(const SecPlusApp());
 }
 
@@ -14,12 +16,18 @@ class SecPlusApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Security+ Quest',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      builder: (context, child) => PointerTracker(child: child!),
-      home: const LoadingScreen(),
+    return ValueListenableBuilder<GameTheme>(
+      valueListenable: ThemeController.current,
+      builder: (context, theme, _) => MaterialApp(
+        title: 'Security+ Quest',
+        debugShowCheckedModeBanner: false,
+        theme: theme.materialTheme(),
+        builder: (context, child) => GameThemeScope(
+          notifier: ThemeController.current,
+          child: PointerTracker(child: child!),
+        ),
+        home: const LoadingScreen(),
+      ),
     );
   }
 }
