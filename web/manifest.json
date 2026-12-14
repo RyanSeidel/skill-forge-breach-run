@@ -1,6 +1,6 @@
 {
-    "name": "secplus_game",
-    "short_name": "secplus_game",
+    "name": "Skill Forge",
+    "short_name": "Skill Forge",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -8,18 +8,18 @@ import 'widgets/parallax.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ThemeController.load(); // restore the player's saved theme
-  runApp(const SecPlusApp());
+  runApp(const SkillForgeApp());
 }
 
-class SecPlusApp extends StatelessWidget {
-  const SecPlusApp({super.key});
+class SkillForgeApp extends StatelessWidget {
+  const SkillForgeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<GameTheme>(
       valueListenable: ThemeController.current,
       builder: (context, theme, _) => MaterialApp(
-        title: 'Security+ Quest',
+        title: 'Skill Forge',
         debugShowCheckedModeBanner: false,
         theme: theme.materialTheme(),
         builder: (context, child) => GameThemeScope(
