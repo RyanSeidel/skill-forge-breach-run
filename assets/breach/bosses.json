@@ -1,0 +1,265 @@
+[
+  {
+    "id": "boss-lru",
+    "type": "boss",
+    "title": "Build It: LRU Cache",
+    "skill": "Data structures",
+    "difficulty": 2,
+    "prompt": "Build a Least Recently Used cache with O(1) get and put, stage by stage.",
+    "stages": [
+      {
+        "id": "",
+        "type": "architecture",
+        "skill": "Data structures",
+        "difficulty": 1,
+        "prompt": "Which two data structures give O(1) get and put for an LRU cache?",
+        "choices": [
+          "Hash map",
+          "Doubly linked list",
+          "Sorted array",
+          "Binary heap"
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "explanation": "The hash map finds a key's node in O(1); the doubly linked list keeps usage order and moves or removes nodes in O(1).",
+        "hint": "One for lookup, one for order."
+      },
+      {
+        "id": "",
+        "type": "predict_output",
+        "skill": "Data structures",
+        "difficulty": 1,
+        "prompt": "get(key) finds the key. What must happen to its entry?",
+        "choices": [
+          "Move it to the most-recently-used end",
+          "Delete it",
+          "Move it to the least-recently-used end",
+          "Nothing"
+        ],
+        "answer": 0,
+        "explanation": "Reading counts as a use, so the entry becomes the most recently used.",
+        "hint": "Recently USED."
+      },
+      {
+        "id": "",
+        "type": "spot_bug",
+        "skill": "Data structures",
+        "difficulty": 1,
+        "prompt": "This put() evicts the wrong entry. Click the buggy line.",
+        "choices": [],
+        "answer": 18,
+        "explanation": "popitem(last=True) removes the MOST recently used entry. LRU must evict the oldest: popitem(last=False).",
+        "hint": "Which end holds the least recently used item?",
+        "code": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.cap = capacity\n        self.data = OrderedDict()\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        self.data.move_to_end(key)\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data[key] = value\n        self.data.move_to_end(key)\n        if len(self.data) > self.cap:\n            self.data.popitem(last=True)"
+      },
+      {
+        "id": "",
+        "type": "big_o",
+        "skill": "Data structures",
+        "difficulty": 1,
+        "prompt": "With the fix, what's the time for get and put?",
+        "choices": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n log n)"
+        ],
+        "answer": 0,
+        "explanation": "Hash lookup plus linked-list moves are all constant time.",
+        "hint": "That was the whole point of the design."
+      }
+    ]
+  },
+  {
+    "id": "boss-scale",
+    "type": "boss",
+    "title": "Scale It: URL Shortener",
+    "skill": "System design",
+    "difficulty": 2,
+    "prompt": "Grow a URL shortener from one server to millions of users.",
+    "stages": [
+      {
+        "id": "",
+        "type": "architecture",
+        "skill": "System design",
+        "difficulty": 1,
+        "prompt": "Reads outnumber writes 100 to 1. What helps most first?",
+        "choices": [
+          "A cache in front of the database",
+          "A bigger CPU on the one server",
+          "Store URLs in a text file",
+          "Rewrite it in assembly"
+        ],
+        "answer": 0,
+        "explanation": "Most traffic is the same popular links being read. Caching them takes almost all the load off the database.",
+        "hint": "Reads dominate."
+      },
+      {
+        "id": "",
+        "type": "architecture",
+        "skill": "System design",
+        "difficulty": 1,
+        "prompt": "Traffic grows 10×. The single app server is maxed out.",
+        "choices": [
+          "Add more app servers behind a load balancer",
+          "Increase the database disk size",
+          "Make the short links shorter",
+          "Turn off logging"
+        ],
+        "answer": 0,
+        "explanation": "Stateless app servers scale horizontally; the load balancer spreads requests across them.",
+        "hint": "Scale out, not up."
+      },
+      {
+        "id": "",
+        "type": "architecture",
+        "skill": "System design",
+        "difficulty": 1,
+        "prompt": "The database is now a single point of failure. Fix it.",
+        "choices": [
+          "Add a replica with automatic failover",
+          "Add a second cache",
+          "Restart it every night",
+          "Move it onto the app server"
+        ],
+        "answer": 0,
+        "explanation": "A replica keeps a live copy; failover promotes it if the primary dies.",
+        "hint": "What survives if one machine dies?"
+      },
+      {
+        "id": "",
+        "type": "architecture",
+        "skill": "System design",
+        "difficulty": 1,
+        "prompt": "Many servers now create short codes. How do you keep codes unique?",
+        "choices": [
+          "Give each server its own ID range (or use a central counter) and encode IDs in base62",
+          "Random 2-letter codes",
+          "Use the full long URL as the code",
+          "Each server counts from 1"
+        ],
+        "answer": 0,
+        "explanation": "Non-overlapping ID ranges can't collide, and base62 keeps codes short. 2-letter random codes run out and collide fast.",
+        "hint": "Avoid two servers picking the same number."
+      }
+    ]
+  },
+  {
+    "id": "boss-mock",
+    "type": "boss",
+    "title": "Mock Interview",
+    "skill": "Interview",
+    "difficulty": 3,
+    "prompt": "The full loop: clarify, code, complexity, a twist, and a behavioral question.",
+    "stages": [
+      {
+        "id": "mock-code",
+        "type": "code",
+        "title": "Move Zeros",
+        "skill": "Two pointers",
+        "difficulty": 2,
+        "prompt": "Move every 0 to the end while keeping the other numbers in their original order. Return the list.\nInput: a list of integers.",
+        "hint": "Walk the list with a 'write' position. Copy each non-zero forward, then fill the rest with zeros.",
+        "pseudocode": "write = 0.\nFor each n: if n != 0, nums[write] = n, write += 1.\nFill nums[write:] with 0.\nReturn nums.",
+        "clarify": {
+          "choices": [
+            "Must the non-zero numbers keep their order?",
+            "Can I return a new list, or must it be in place?",
+            "Can the list contain negative numbers?",
+            "Should I count how many zeros moved?"
+          ],
+          "answers": [
+            0,
+            1
+          ]
+        },
+        "complexity": {
+          "choices": [
+            "O(1)",
+            "O(n)",
+            "O(n log n)",
+            "O(n²)"
+          ],
+          "answer": 1
+        },
+        "explanation": "A write pointer copies non-zeros forward in one pass, then zeros fill the tail: O(n) time and O(1) extra space.",
+        "languages": {
+          "python": {
+            "prelude": "import sys\n",
+            "starter": "def move_zeros(nums):\n    # your code here\n    return nums\n",
+            "halfCode": "def move_zeros(nums):\n    write = 0\n    for n in nums:\n        # copy non-zero n to nums[write]\n        pass\n    # fill the rest with zeros\n    return nums\n",
+            "solution": "def move_zeros(nums):\n    write = 0\n    for n in nums:\n        if n != 0:\n            nums[write] = n\n            write += 1\n    for i in range(write, len(nums)):\n        nums[i] = 0\n    return nums\n",
+            "driver": "nums = [int(x) for x in sys.stdin.readline().split()]\nprint(' '.join(map(str, move_zeros(nums))))\n"
+          },
+          "cpp": {
+            "prelude": "#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n#include <unordered_map>\n#include <unordered_set>\n#include <stack>\n#include <algorithm>\n#include <cctype>\n#include <climits>\nusing namespace std;\n",
+            "starter": "vector<int> moveZeros(vector<int> nums) {\n    // your code here\n    return nums;\n}\n",
+            "halfCode": "vector<int> moveZeros(vector<int> nums) {\n    size_t write = 0;\n    for (int n : nums) {\n        // copy non-zero n to nums[write]\n    }\n    // fill the rest with zeros\n    return nums;\n}\n",
+            "solution": "vector<int> moveZeros(vector<int> nums) {\n    size_t write = 0;\n    for (size_t i = 0; i < nums.size(); i++)\n        if (nums[i] != 0) nums[write++] = nums[i];\n    while (write < nums.size()) nums[write++] = 0;\n    return nums;\n}\n",
+            "driver": "int main() {\n    string line; getline(cin, line);\n    istringstream in(line); vector<int> nums; int x;\n    while (in >> x) nums.push_back(x);\n    vector<int> r = moveZeros(nums);\n    for (size_t i = 0; i < r.size(); i++) cout << (i ? \" \" : \"\") << r[i];\n    cout << \"\\n\";\n}\n"
+          }
+        },
+        "tests": [
+          {
+            "input": "0 1 0 3 12",
+            "expected": "1 3 12 0 0"
+          },
+          {
+            "input": "0",
+            "expected": "0"
+          },
+          {
+            "input": "1 2 3",
+            "expected": "1 2 3"
+          },
+          {
+            "input": "0 0 1",
+            "expected": "1 0 0",
+            "hidden": true
+          },
+          {
+            "input": "4 0 5 0 0 6",
+            "expected": "4 5 6 0 0 0",
+            "hidden": true
+          }
+        ],
+        "brief": "Move the zeros in a list to the end.",
+        "clarifyWhy": "Negative numbers move like any other non-zero, and only the list is checked. Keeping the order rules out sorting or swapping from the ends, and in place vs a new list changes how much memory you can use."
+      },
+      {
+        "id": "",
+        "type": "big_o",
+        "skill": "Interview",
+        "difficulty": 1,
+        "prompt": "Twist: \"Now do it in place with O(1) extra space.\" Which approach works?",
+        "choices": [
+          "Two pointers: write each non-zero forward, then fill the rest with zeros",
+          "Sort the list in descending order",
+          "Copy non-zeros into a new list",
+          "Store positions in a hash map"
+        ],
+        "answer": 0,
+        "explanation": "The write-pointer approach overwrites the same list and only uses one index variable. Sorting breaks the original order; new lists and maps use O(n) space.",
+        "hint": "No new list allowed."
+      },
+      {
+        "id": "",
+        "type": "story",
+        "skill": "Interview",
+        "difficulty": 1,
+        "prompt": "\"Tell me about a time you had to learn something quickly.\" Which answer is strongest?",
+        "choices": [
+          "I'm a fast learner, so it's never a problem.",
+          "Our team switched to Docker two weeks before a release. I took the setup task, followed the official tutorial, containerized one small service first, wrote a short guide for the team, and we shipped on time with every service running in containers.",
+          "I watched a lot of videos and eventually got it.",
+          "My teammate learned it and showed me."
+        ],
+        "answer": 1,
+        "explanation": "Concrete situation, clear actions (small first step, documented it for others) and a result.",
+        "hint": "STAR again."
+      }
+    ]
+  }
+]

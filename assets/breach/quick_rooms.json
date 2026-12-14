@@ -1,0 +1,710 @@
+[
+  {
+    "id": "bigo-nested",
+    "type": "big_o",
+    "skill": "Complexity",
+    "difficulty": 1,
+    "prompt": "Time complexity of this code?",
+    "choices": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(2ⁿ)"
+    ],
+    "answer": 2,
+    "explanation": "The inner loop runs n times for each of n outer iterations: n × n = O(n²).",
+    "hint": "Count how many times the innermost line runs.",
+    "code": "for i in range(n):\n    for j in range(n):\n        total += i * j"
+  },
+  {
+    "id": "bigo-binary",
+    "type": "big_o",
+    "skill": "Complexity",
+    "difficulty": 1,
+    "prompt": "Time complexity of binary search on a sorted list of n items?",
+    "choices": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "answer": 1,
+    "explanation": "Each step halves the remaining range, so it takes about log₂(n) steps.",
+    "hint": "How many times can you halve n before reaching 1?"
+  },
+  {
+    "id": "bigo-mergesort",
+    "type": "big_o",
+    "skill": "Complexity",
+    "difficulty": 1,
+    "prompt": "Time complexity of merge sort on n items?",
+    "choices": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "answer": 1,
+    "explanation": "log n levels of splitting, and each level merges all n items: O(n log n).",
+    "hint": "Think: how many levels, and how much work per level?"
+  },
+  {
+    "id": "bigo-hash",
+    "type": "big_o",
+    "skill": "Complexity",
+    "difficulty": 1,
+    "prompt": "Average time to look up a key in a hash map?",
+    "choices": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "answer": 0,
+    "explanation": "Hashing jumps straight to the bucket: O(1) on average (O(n) worst case with many collisions).",
+    "hint": "Hash maps don't search item by item."
+  },
+  {
+    "id": "bigo-fib",
+    "type": "big_o",
+    "skill": "Complexity",
+    "difficulty": 2,
+    "prompt": "Time complexity of this naive Fibonacci?",
+    "choices": [
+      "O(n)",
+      "O(n²)",
+      "O(2ⁿ)",
+      "O(log n)"
+    ],
+    "answer": 2,
+    "explanation": "Each call makes two more calls, so the call tree roughly doubles every level: exponential, O(2ⁿ). Memoization brings it to O(n).",
+    "hint": "Draw the call tree for fib(5).",
+    "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)"
+  },
+  {
+    "id": "bigo-space",
+    "type": "big_o",
+    "skill": "Complexity",
+    "difficulty": 1,
+    "prompt": "Extra space used when reversing a list in place with two pointers?",
+    "choices": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "answer": 0,
+    "explanation": "Only two index variables are used, whatever the list size: O(1) extra space.",
+    "hint": "In place means you don't build a second list."
+  },
+  {
+    "id": "po-py-reverse",
+    "type": "predict_output",
+    "skill": "Two pointers",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "[4, 3, 2, 1]",
+      "[1, 2, 3, 4]",
+      "[4, 2, 3, 1]",
+      "Error"
+    ],
+    "answer": 0,
+    "explanation": "Swaps from both ends toward the middle (two swaps for four items), so the list is reversed.",
+    "hint": "How many times does the loop run for 4 items?",
+    "code": "nums = [1, 2, 3, 4]\nl, r = 0, len(nums) - 1\nwhile l < r:\n    nums[l], nums[r] = nums[r], nums[l]\n    l += 1\n    r -= 1\nprint(nums)",
+    "language": "python"
+  },
+  {
+    "id": "po-py-default",
+    "type": "predict_output",
+    "skill": "Python gotchas",
+    "difficulty": 2,
+    "prompt": "What does this print?",
+    "choices": [
+      "[2]",
+      "[1, 2]",
+      "[2, 1]",
+      "Error"
+    ],
+    "answer": 1,
+    "explanation": "The default list is created once, when the function is defined, and shared by every call. add(1) left 1 in it.",
+    "hint": "When is the default value created?",
+    "code": "def add(item, bag=[]):\n    bag.append(item)\n    return bag\n\nadd(1)\nprint(add(2))",
+    "language": "python"
+  },
+  {
+    "id": "po-py-dict",
+    "type": "predict_output",
+    "skill": "Python basics",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "{'bb': 2, 'ccc': 3}",
+      "{'a': 1, 'bb': 2, 'ccc': 3}",
+      "[2, 3]",
+      "{2: 'bb', 3: 'ccc'}"
+    ],
+    "answer": 0,
+    "explanation": "A dict comprehension maps each word to its length, keeping only words longer than 1.",
+    "hint": "Which words pass the if?",
+    "code": "words = [\"a\", \"bb\", \"ccc\"]\nprint({w: len(w) for w in words if len(w) > 1})",
+    "language": "python"
+  },
+  {
+    "id": "po-py-slice",
+    "type": "predict_output",
+    "skill": "Strings",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "ter iew",
+      "nte iew",
+      "ter view",
+      "erv iew"
+    ],
+    "answer": 0,
+    "explanation": "s[2:5] takes indexes 2, 3, 4 = 'ter'. s[-3:] takes the last three characters = 'iew'.",
+    "hint": "Slices stop before the end index.",
+    "code": "s = \"interview\"\nprint(s[2:5], s[-3:])",
+    "language": "python"
+  },
+  {
+    "id": "po-cpp-ref",
+    "type": "predict_output",
+    "skill": "References",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "5",
+      "8",
+      "3",
+      "Compile error"
+    ],
+    "answer": 1,
+    "explanation": "r is a reference: another name for x. Adding to r adds to x.",
+    "hint": "A reference is an alias, not a copy.",
+    "code": "int x = 5;\nint& r = x;\nr += 3;\ncout << x;",
+    "language": "cpp"
+  },
+  {
+    "id": "po-cpp-sort",
+    "type": "predict_output",
+    "skill": "STL",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "3 1 2 ",
+      "1 2 3 ",
+      "3 2 1 ",
+      "2 1 3 "
+    ],
+    "answer": 1,
+    "explanation": "std::sort orders ascending by default.",
+    "hint": "Default sort order?",
+    "code": "vector<int> v = {3, 1, 2};\nsort(v.begin(), v.end());\nfor (int n : v) cout << n << \" \";",
+    "language": "cpp"
+  },
+  {
+    "id": "po-cpp-intdiv",
+    "type": "predict_output",
+    "skill": "C++ basics",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "3.5 1",
+      "3 1",
+      "4 1",
+      "3 0"
+    ],
+    "answer": 1,
+    "explanation": "Dividing two ints truncates: 7 / 2 = 3. The remainder 7 % 2 = 1.",
+    "hint": "Both operands are int.",
+    "code": "int a = 7, b = 2;\ncout << a / b << \" \" << a % b;",
+    "language": "cpp"
+  },
+  {
+    "id": "po-cpp-byvalue",
+    "type": "predict_output",
+    "skill": "C++ basics",
+    "difficulty": 1,
+    "prompt": "What does this print?",
+    "choices": [
+      "1",
+      "2",
+      "0",
+      "Undefined"
+    ],
+    "answer": 0,
+    "explanation": "bump gets a copy of x. Changing the copy doesn't touch x. Use int& n to change the caller's variable.",
+    "hint": "Is n a copy or a reference?",
+    "code": "void bump(int n) { n++; }\n\nint main() {\n    int x = 1;\n    bump(x);\n    cout << x;\n}",
+    "language": "cpp"
+  },
+  {
+    "id": "sb-py-maxloop",
+    "type": "spot_bug",
+    "skill": "Off by one",
+    "difficulty": 1,
+    "prompt": "Click the line with the bug.",
+    "choices": [],
+    "answer": 3,
+    "explanation": "range(1, len(nums) - 1) stops one early, so the last element is never checked. It should be range(1, len(nums)).",
+    "hint": "Try nums = [1, 5].",
+    "code": "def find_max(nums):\n    best = nums[0]\n    for i in range(1, len(nums) - 1):\n        if nums[i] > best:\n            best = nums[i]\n    return best",
+    "language": "python"
+  },
+  {
+    "id": "sb-py-bsearch",
+    "type": "spot_bug",
+    "skill": "Binary search",
+    "difficulty": 2,
+    "prompt": "Click the line with the bug.",
+    "choices": [],
+    "answer": 8,
+    "explanation": "lo = mid can loop forever when lo and hi are next to each other. It must be lo = mid + 1.",
+    "hint": "Trace nums = [1, 3], target = 3.",
+    "code": "def search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid\n        else:\n            hi = mid - 1\n    return -1",
+    "language": "python"
+  },
+  {
+    "id": "sb-cpp-uninit",
+    "type": "spot_bug",
+    "skill": "C++ basics",
+    "difficulty": 1,
+    "prompt": "Click the line with the bug.",
+    "choices": [],
+    "answer": 2,
+    "explanation": "total is never initialized, so it starts with garbage. Write int total = 0;",
+    "hint": "What value does total start with?",
+    "code": "int sum(const vector<int>& v) {\n    int total;\n    for (int n : v) total += n;\n    return total;\n}",
+    "language": "cpp"
+  },
+  {
+    "id": "sb-cpp-dangling",
+    "type": "spot_bug",
+    "skill": "Memory",
+    "difficulty": 2,
+    "prompt": "Click the line with the bug.",
+    "choices": [],
+    "answer": [
+      2,
+      4
+    ],
+    "explanation": "arr lives on the stack and is destroyed when the function returns, so the returned pointer dangles. Return a std::vector<int> instead.",
+    "hint": "Where does arr live, and when does it die?",
+    "code": "int* makeArray(int n) {\n    int arr[100];\n    for (int i = 0; i < n; i++) arr[i] = i;\n    return arr;\n}",
+    "language": "cpp"
+  },
+  {
+    "id": "sql-groupby",
+    "type": "sql",
+    "skill": "SQL",
+    "difficulty": 1,
+    "prompt": "Table employees(name, dept, salary). Which query returns how many employees are in each department?",
+    "choices": [
+      "SELECT dept, COUNT(*) FROM employees GROUP BY dept;",
+      "SELECT dept, COUNT(*) FROM employees;",
+      "SELECT COUNT(dept) FROM employees ORDER BY dept;",
+      "SELECT dept FROM employees WHERE COUNT(*) > 0;"
+    ],
+    "answer": 0,
+    "explanation": "GROUP BY makes one row per department, and COUNT(*) counts the rows in each group.",
+    "hint": "You need one row per department."
+  },
+  {
+    "id": "sql-having",
+    "type": "sql",
+    "skill": "SQL",
+    "difficulty": 1,
+    "prompt": "Which query lists departments whose average salary is over 80000?",
+    "choices": [
+      "SELECT dept FROM employees WHERE AVG(salary) > 80000;",
+      "SELECT dept FROM employees GROUP BY dept HAVING AVG(salary) > 80000;",
+      "SELECT dept, AVG(salary) > 80000 FROM employees;",
+      "SELECT dept FROM employees ORDER BY AVG(salary) > 80000;"
+    ],
+    "answer": 1,
+    "explanation": "WHERE filters rows before grouping and can't use AVG. HAVING filters groups after GROUP BY.",
+    "hint": "Filtering on an aggregate needs a different keyword than WHERE."
+  },
+  {
+    "id": "sql-inner",
+    "type": "sql",
+    "skill": "SQL joins",
+    "difficulty": 1,
+    "prompt": "Table A has ids 1, 2, 3. Table B has ids 2, 3, 4. What does this return?",
+    "choices": [
+      "1",
+      "2",
+      "3",
+      "6"
+    ],
+    "answer": 1,
+    "explanation": "INNER JOIN keeps only ids found in both tables: 2 and 3.",
+    "hint": "Which ids appear in both?",
+    "code": "SELECT COUNT(*)\nFROM A INNER JOIN B ON A.id = B.id;"
+  },
+  {
+    "id": "sql-left",
+    "type": "sql",
+    "skill": "SQL joins",
+    "difficulty": 2,
+    "prompt": "Same tables: A has ids 1, 2, 3 and B has 2, 3, 4. What does this return?",
+    "choices": [
+      "2",
+      "3",
+      "4",
+      "6"
+    ],
+    "answer": 1,
+    "explanation": "LEFT JOIN keeps every row of A (1, 2, 3); id 1 just gets NULLs for B's columns.",
+    "hint": "LEFT JOIN keeps all rows from the left table.",
+    "code": "SELECT COUNT(*)\nFROM A LEFT JOIN B ON A.id = B.id;"
+  },
+  {
+    "id": "sql-inject",
+    "type": "sql",
+    "skill": "SQL security",
+    "difficulty": 1,
+    "prompt": "Which way of running this query is safe from SQL injection?",
+    "choices": [
+      "cur.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")",
+      "cur.execute(\"SELECT * FROM users WHERE name = %s\", (name,))",
+      "cur.execute(f\"SELECT * FROM users WHERE name = '{name}'\")",
+      "cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % name)"
+    ],
+    "answer": 1,
+    "explanation": "Parameterized queries send the value separately from the SQL, so input can't change the query. All the others paste user input into the SQL text.",
+    "hint": "Look for the one that doesn't build the SQL string with user input."
+  },
+  {
+    "id": "cc-race",
+    "type": "concurrency",
+    "skill": "Concurrency",
+    "difficulty": 2,
+    "prompt": "Two threads run work() at the same time. What is counter afterwards?",
+    "choices": [
+      "Always 200000",
+      "Can be less than 200000",
+      "Always 100000",
+      "Compile error"
+    ],
+    "answer": 1,
+    "explanation": "counter++ is read, add, write. Two threads can interleave and lose updates: a race condition. Use std::atomic<int> or a mutex.",
+    "hint": "Is counter++ one step or several?",
+    "code": "int counter = 0;\n\nvoid work() {\n    for (int i = 0; i < 100000; i++) counter++;\n}",
+    "language": "cpp"
+  },
+  {
+    "id": "cc-deadlock",
+    "type": "concurrency",
+    "skill": "Concurrency",
+    "difficulty": 1,
+    "prompt": "Thread 1 locks A then B. Thread 2 locks B then A. What can happen?",
+    "choices": [
+      "Deadlock: each waits for the other forever",
+      "They both run faster",
+      "The data is copied twice",
+      "Nothing: locks prevent every problem"
+    ],
+    "answer": 0,
+    "explanation": "Each thread holds one lock and waits for the other's. Fix: always take locks in the same order (or lock both at once).",
+    "hint": "What if each thread grabs its first lock at the same moment?"
+  },
+  {
+    "id": "cc-mutex",
+    "type": "concurrency",
+    "skill": "Concurrency",
+    "difficulty": 1,
+    "prompt": "What does a mutex guarantee?",
+    "choices": [
+      "Only one thread runs the protected section at a time",
+      "Threads run in the order they were created",
+      "The program uses less memory",
+      "Variables can't change"
+    ],
+    "answer": 0,
+    "explanation": "A mutex (mutual exclusion) lets one thread at a time into the critical section.",
+    "hint": "Mutual exclusion."
+  },
+  {
+    "id": "lt-py-default",
+    "type": "lang_trivia",
+    "skill": "Python gotchas",
+    "difficulty": 1,
+    "prompt": "Why is def f(x, items=[]) risky?",
+    "choices": [
+      "The default list is created once and shared between calls",
+      "Lists can't be default values",
+      "It makes the function slower",
+      "It turns items into a tuple"
+    ],
+    "answer": 0,
+    "explanation": "Default values are evaluated once at definition time. Use items=None and create the list inside.",
+    "hint": "When is the default created?",
+    "language": "python"
+  },
+  {
+    "id": "lt-py-gen",
+    "type": "lang_trivia",
+    "skill": "Python generators",
+    "difficulty": 1,
+    "prompt": "What does a generator (using yield) save compared with returning a full list?",
+    "choices": [
+      "Memory: it produces values one at a time",
+      "CPU: it runs in parallel",
+      "Disk space",
+      "Nothing, it's just syntax"
+    ],
+    "answer": 0,
+    "explanation": "Generators are lazy: they compute the next value only when asked, so a huge sequence never sits in memory at once.",
+    "hint": "Think about a billion values.",
+    "language": "python"
+  },
+  {
+    "id": "lt-py-gil",
+    "type": "lang_trivia",
+    "skill": "Python threads",
+    "difficulty": 2,
+    "prompt": "In CPython, why don't threads speed up CPU-heavy work?",
+    "choices": [
+      "The GIL lets only one thread run Python bytecode at a time",
+      "Threads aren't supported in Python",
+      "Python always uses one CPU core for everything",
+      "Threads only work on Linux"
+    ],
+    "answer": 0,
+    "explanation": "The Global Interpreter Lock serializes Python bytecode. Use multiprocessing for CPU-bound work; threads still help with waiting on I/O.",
+    "hint": "Three letters.",
+    "language": "python"
+  },
+  {
+    "id": "lt-cpp-raii",
+    "type": "lang_trivia",
+    "skill": "C++ RAII",
+    "difficulty": 1,
+    "prompt": "What is RAII?",
+    "choices": [
+      "Tying a resource to an object's lifetime so its destructor releases it",
+      "A rule that every class needs a copy constructor",
+      "A way to allocate arrays at runtime",
+      "Random Access Iterator Interface"
+    ],
+    "answer": 0,
+    "explanation": "Resource Acquisition Is Initialization: constructors acquire, destructors release, so cleanup happens even when exceptions are thrown. std::unique_ptr and std::lock_guard use it.",
+    "hint": "Think about destructors.",
+    "language": "cpp"
+  },
+  {
+    "id": "lt-cpp-ref",
+    "type": "lang_trivia",
+    "skill": "References",
+    "difficulty": 1,
+    "prompt": "Which is true about pointers vs references?",
+    "choices": [
+      "A reference must be bound when created and can't be re-pointed; a pointer can be null and reassigned",
+      "References can be null; pointers can't",
+      "They are exactly the same",
+      "Pointers can't be passed to functions"
+    ],
+    "answer": 0,
+    "explanation": "References are aliases bound once. Pointers are variables holding an address: they can be null, reassigned, and need * to dereference.",
+    "hint": "Can you have a null reference?",
+    "language": "cpp"
+  },
+  {
+    "id": "lt-cpp-leak",
+    "type": "lang_trivia",
+    "skill": "Memory",
+    "difficulty": 1,
+    "prompt": "Which replacement for Widget* w = new Widget(); prevents a leak?",
+    "choices": [
+      "auto w = std::make_unique<Widget>();",
+      "Widget* w = (Widget*)malloc(sizeof(Widget));",
+      "static Widget* w = new Widget();",
+      "Widget* w = new Widget[1];"
+    ],
+    "answer": 0,
+    "explanation": "unique_ptr deletes the Widget automatically when it goes out of scope.",
+    "hint": "Smart pointer.",
+    "language": "cpp"
+  },
+  {
+    "id": "api-401",
+    "type": "api",
+    "skill": "HTTP",
+    "difficulty": 1,
+    "prompt": "A request arrives without a valid login token. Best status code?",
+    "choices": [
+      "200 OK",
+      "401 Unauthorized",
+      "404 Not Found",
+      "500 Internal Server Error"
+    ],
+    "answer": 1,
+    "explanation": "401 means 'not authenticated'. 403 is for a logged-in user who isn't allowed.",
+    "hint": "Who are you? vs. Are you allowed?"
+  },
+  {
+    "id": "api-put",
+    "type": "api",
+    "skill": "REST",
+    "difficulty": 1,
+    "prompt": "Which method should create-or-replace a resource at a known URL, safely repeatable (idempotent)?",
+    "choices": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH"
+    ],
+    "answer": 2,
+    "explanation": "PUT replaces the resource at that URL; sending it twice gives the same result. POST usually creates a new item each time.",
+    "hint": "Idempotent = same result if repeated."
+  },
+  {
+    "id": "api-url",
+    "type": "api",
+    "skill": "Networking",
+    "difficulty": 1,
+    "prompt": "You type a URL and press Enter. What happens first?",
+    "choices": [
+      "DNS lookup to find the server's IP address",
+      "The server renders HTML",
+      "The browser runs the page's JavaScript",
+      "A TCP connection to 127.0.0.1"
+    ],
+    "answer": 0,
+    "explanation": "The browser needs an IP address before it can connect: DNS first, then TCP and TLS, then the HTTP request.",
+    "hint": "You can't connect to a name."
+  },
+  {
+    "id": "api-429",
+    "type": "api",
+    "skill": "HTTP",
+    "difficulty": 1,
+    "prompt": "Your API client starts getting 429 responses. What does that mean?",
+    "choices": [
+      "You're being rate limited: too many requests",
+      "The server crashed",
+      "The URL doesn't exist",
+      "Your login expired"
+    ],
+    "answer": 0,
+    "explanation": "429 Too Many Requests: slow down, and respect the Retry-After header if it's sent.",
+    "hint": "Too many…"
+  },
+  {
+    "id": "gl-reset",
+    "type": "git_linux",
+    "skill": "Git",
+    "difficulty": 1,
+    "prompt": "Undo your last commit but keep its changes in your files.",
+    "choices": [
+      "git reset --soft HEAD~1",
+      "git reset --hard HEAD~1",
+      "git checkout main",
+      "git clean -fd"
+    ],
+    "answer": 0,
+    "explanation": "--soft moves the branch back one commit and leaves the changes staged. --hard would throw the changes away.",
+    "hint": "Which reset keeps your work?"
+  },
+  {
+    "id": "gl-chmod",
+    "type": "git_linux",
+    "skill": "Linux",
+    "difficulty": 1,
+    "prompt": "What does chmod 644 file.txt give?",
+    "choices": [
+      "Owner read and write; everyone else read only",
+      "Everyone read, write and execute",
+      "Owner execute only",
+      "Nobody can read it"
+    ],
+    "answer": 0,
+    "explanation": "6 = read (4) + write (2) for the owner; 4 = read for group and others.",
+    "hint": "4 = read, 2 = write, 1 = execute."
+  },
+  {
+    "id": "gl-top",
+    "type": "git_linux",
+    "skill": "Linux",
+    "difficulty": 1,
+    "prompt": "Which command shows the processes using the most CPU right now?",
+    "choices": [
+      "top",
+      "ls -la",
+      "chmod",
+      "grep"
+    ],
+    "answer": 0,
+    "explanation": "top (or htop) shows live CPU and memory use per process.",
+    "hint": "It's at the top."
+  },
+  {
+    "id": "gl-secret",
+    "type": "git_linux",
+    "skill": "Git security",
+    "difficulty": 1,
+    "prompt": "You pushed a commit containing a real password. First step?",
+    "choices": [
+      "Change (rotate) the password immediately",
+      "git commit --amend",
+      "Delete the repository",
+      "Make the repo private"
+    ],
+    "answer": 0,
+    "explanation": "Assume it's already been copied. Rotate it first, then clean the history and add secret scanning.",
+    "hint": "The secret is already out."
+  },
+  {
+    "id": "sec-sqli",
+    "type": "security",
+    "skill": "Security",
+    "difficulty": 1,
+    "prompt": "What is the vulnerability here?",
+    "choices": [
+      "SQL injection",
+      "Cross-site scripting",
+      "Buffer overflow",
+      "Race condition"
+    ],
+    "answer": 0,
+    "explanation": "User input is pasted straight into SQL. Input like ' OR '1'='1 changes the query. Use parameterized queries.",
+    "hint": "What if name contains a quote?",
+    "code": "query = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\ndb.execute(query)"
+  },
+  {
+    "id": "sec-apikey",
+    "type": "security",
+    "skill": "Security",
+    "difficulty": 1,
+    "prompt": "Where should a server app's API key live?",
+    "choices": [
+      "An environment variable or secrets manager",
+      "Hard-coded in the source code",
+      "In the README",
+      "In the browser's JavaScript"
+    ],
+    "answer": 0,
+    "explanation": "Keep secrets out of code and repos; load them from the environment or a secrets manager, and rotate them.",
+    "hint": "Not anywhere that gets committed."
+  },
+  {
+    "id": "sec-passwords",
+    "type": "security",
+    "skill": "Security",
+    "difficulty": 1,
+    "prompt": "How should user passwords be stored?",
+    "choices": [
+      "A slow salted hash such as bcrypt or Argon2",
+      "Encrypted with a key in the config file",
+      "Plain text in a locked database",
+      "A single SHA-256 hash"
+    ],
+    "answer": 0,
+    "explanation": "Slow, salted hashes make stolen hashes expensive to crack. Fast hashes like plain SHA-256 can be brute-forced quickly.",
+    "hint": "You should never be able to get the password back."
+  }
+]

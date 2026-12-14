@@ -1,0 +1,398 @@
+[
+  {
+    "id": "st-disagree",
+    "type": "story",
+    "skill": "Behavioral",
+    "difficulty": 1,
+    "prompt": "\"Tell me about a time you disagreed with a teammate.\" Which answer is strongest?",
+    "choices": [
+      "I did it my way because I was right, and it worked out fine.",
+      "On a class project a teammate wanted to rewrite our backend a week before the demo. I needed us to ship on time. I asked for his reasons, we listed the risks together, and agreed to rewrite it after the demo while I added tests to the old code. We shipped on time, then did the rewrite with no new bugs.",
+      "I don't really disagree with people.",
+      "We argued a lot and eventually the teacher picked one of our ideas."
+    ],
+    "answer": 1,
+    "explanation": "It follows STAR: Situation (rewrite before the demo), Task (ship on time), Action (listened, weighed risks, compromised), Result (shipped, then rewrote safely).",
+    "hint": "Look for Situation, Task, Action, Result."
+  },
+  {
+    "id": "st-mistake",
+    "type": "story",
+    "skill": "Behavioral",
+    "difficulty": 1,
+    "prompt": "\"Tell me about a mistake you made.\" Which answer is strongest?",
+    "choices": [
+      "I can't think of one, I'm careful.",
+      "I once missed a deadline, but it was really my manager's fault.",
+      "I pushed a config change without testing that took the staging site down for an hour. I rolled it back, told the team what happened, and added a check that validates configs before deploy. It hasn't happened since.",
+      "I make mistakes all the time, everyone does."
+    ],
+    "answer": 2,
+    "explanation": "Strong answers own the mistake, show the fix, and show what changed so it doesn't happen again.",
+    "hint": "Ownership, fix, lesson."
+  },
+  {
+    "id": "st-why",
+    "type": "story",
+    "skill": "Behavioral",
+    "difficulty": 1,
+    "prompt": "\"Why do you want this job?\" Which answer is strongest?",
+    "choices": [
+      "I need a job and you're hiring.",
+      "Your team builds developer tools, and I've used your CLI in two projects. I want to work on tools other engineers rely on, and the role's focus on Python and testing matches what I've been building.",
+      "I heard the pay is good.",
+      "I've wanted to work at a big company my whole life."
+    ],
+    "answer": 1,
+    "explanation": "Specific to the company, connects your skills to the role, and shows real interest.",
+    "hint": "Which one could only be said about this company?"
+  },
+  {
+    "id": "st-star",
+    "type": "story",
+    "skill": "Behavioral",
+    "difficulty": 1,
+    "prompt": "In a STAR answer, which part should usually be the longest?",
+    "choices": [
+      "Situation",
+      "Task",
+      "Action",
+      "Result"
+    ],
+    "answer": 2,
+    "explanation": "Interviewers want to hear what YOU did. Keep the setup short and spend most of the time on your actions, then close with a measurable result.",
+    "hint": "What does the interviewer most want to learn?"
+  },
+  {
+    "id": "bi-average",
+    "type": "break_it",
+    "skill": "Edge cases",
+    "difficulty": 1,
+    "prompt": "This should return the average. Select every input that breaks it (crash or wrong answer).",
+    "choices": [
+      "[]",
+      "[2, 4]",
+      "[5]",
+      "[-1, 1]"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "An empty list divides by zero. The others work: [-1, 1] averages to 0.0, which is correct.",
+    "hint": "What's len([])?",
+    "code": "def average(nums):\n    return sum(nums) / len(nums)",
+    "language": "python"
+  },
+  {
+    "id": "bi-second",
+    "type": "break_it",
+    "skill": "Edge cases",
+    "difficulty": 2,
+    "prompt": "This should return the second largest DISTINCT value. Select every input that breaks it.",
+    "choices": [
+      "[3, 1, 2]",
+      "[5]",
+      "[4, 4]",
+      "[1, 9, 9]"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "[5] crashes (no nums[-2]). [4, 4] returns 4 though there is no second distinct value. [1, 9, 9] returns 9 instead of 1. It also sorts the caller's list as a side effect.",
+    "hint": "Duplicates and tiny lists.",
+    "code": "def second_largest(nums):\n    nums.sort()\n    return nums[-2]",
+    "language": "python"
+  },
+  {
+    "id": "bi-max",
+    "type": "break_it",
+    "skill": "Edge cases",
+    "difficulty": 1,
+    "prompt": "This should return the largest value. Select every input that breaks it.",
+    "choices": [
+      "{3, 7, 2}",
+      "{-5, -2, -9}",
+      "{}",
+      "{0}"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "Starting best at 0 is wrong for all-negative input (returns 0, not -2). An empty list has no maximum but silently returns 0. Start from v[0] and handle empty input.",
+    "hint": "What if every number is below 0?",
+    "code": "int maxOf(const vector<int>& v) {\n    int best = 0;\n    for (int n : v) best = max(best, n);\n    return best;\n}",
+    "language": "cpp"
+  },
+  {
+    "id": "ai-dupes",
+    "type": "ai_review",
+    "skill": "AI code review",
+    "difficulty": 1,
+    "language": "python",
+    "prompt": "Three AI assistants wrote has_dupes(nums). Which is fastest for a big list?",
+    "solutions": [
+      {
+        "label": "A",
+        "code": "def has_dupes(nums):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] == nums[j]:\n                return True\n    return False"
+      },
+      {
+        "label": "B",
+        "code": "def has_dupes(nums):\n    return len(set(nums)) != len(nums)"
+      },
+      {
+        "label": "C",
+        "code": "def has_dupes(nums):\n    for n in nums:\n        if nums.count(n) > 1:\n            return True\n    return False"
+      }
+    ],
+    "choices": [
+      "Solution A",
+      "Solution B",
+      "Solution C"
+    ],
+    "answer": 1,
+    "explanation": "B builds a set once: O(n). A compares every pair and C calls count() (a full scan) for each item: both O(n²).",
+    "hint": "Count the loops, including hidden ones inside built-in functions."
+  },
+  {
+    "id": "ai-last",
+    "type": "ai_review",
+    "skill": "AI code review",
+    "difficulty": 1,
+    "language": "python",
+    "prompt": "Each should return the last item, or None for an empty list. Which one has a bug?",
+    "solutions": [
+      {
+        "label": "A",
+        "code": "def last(nums):\n    return nums[-1] if nums else None"
+      },
+      {
+        "label": "B",
+        "code": "def last(nums):\n    return nums[len(nums)] if nums else None"
+      },
+      {
+        "label": "C",
+        "code": "def last(nums):\n    if not nums:\n        return None\n    return nums[-1]"
+      }
+    ],
+    "choices": [
+      "Solution A",
+      "Solution B",
+      "Solution C"
+    ],
+    "answer": 1,
+    "explanation": "Indexes run from 0 to len - 1, so nums[len(nums)] is always out of range (IndexError).",
+    "hint": "What's the last valid index?"
+  },
+  {
+    "id": "ai-path",
+    "type": "ai_review",
+    "skill": "AI code review",
+    "difficulty": 2,
+    "language": "python",
+    "prompt": "Each serves a file the user names from the uploads folder. Which one is insecure?",
+    "solutions": [
+      {
+        "label": "A",
+        "code": "def read_upload(name):\n    path = os.path.join(BASE, name)\n    return open(path).read()"
+      },
+      {
+        "label": "B",
+        "code": "def read_upload(name):\n    path = os.path.realpath(os.path.join(BASE, name))\n    if not path.startswith(BASE + os.sep):\n        raise PermissionError(name)\n    return open(path).read()"
+      },
+      {
+        "label": "C",
+        "code": "def read_upload(name):\n    if name not in ALLOWED_FILES:\n        raise PermissionError(name)\n    return open(os.path.join(BASE, name)).read()"
+      }
+    ],
+    "choices": [
+      "Solution A",
+      "Solution B",
+      "Solution C"
+    ],
+    "answer": 0,
+    "explanation": "A allows path traversal: a name like ../../etc/passwd escapes the folder. B checks the resolved path stays inside BASE; C only allows known files.",
+    "hint": "What if name contains ../ ?"
+  },
+  {
+    "id": "ai-lookup",
+    "type": "ai_review",
+    "skill": "AI code review",
+    "difficulty": 2,
+    "language": "cpp",
+    "prompt": "You check whether thousands of values are in v. Which setup makes each check fastest?",
+    "solutions": [
+      {
+        "label": "A",
+        "code": "bool has(const vector<int>& v, int x) {\n    return find(v.begin(), v.end(), x) != v.end();\n}"
+      },
+      {
+        "label": "B",
+        "code": "unordered_set<int> s(v.begin(), v.end());\nbool has(int x) {\n    return s.count(x) > 0;\n}"
+      },
+      {
+        "label": "C",
+        "code": "sort(v.begin(), v.end());\nbool has(int x) {\n    return binary_search(v.begin(), v.end(), x);\n}"
+      }
+    ],
+    "choices": [
+      "Solution A",
+      "Solution B",
+      "Solution C"
+    ],
+    "answer": 1,
+    "explanation": "B: hash set lookups are O(1) on average. C is O(log n) per check after sorting; A scans the whole vector every time, O(n).",
+    "hint": "Compare O(n), O(log n) and O(1) per lookup."
+  },
+  {
+    "id": "ar-photos",
+    "type": "architecture",
+    "skill": "System design",
+    "difficulty": 1,
+    "prompt": "Users upload profile photos. Where should the image files go?",
+    "choices": [
+      "Object storage (like S3) behind a CDN, with the database storing just the URL",
+      "Inside the main SQL database as blobs",
+      "On the web server's local disk",
+      "In the users' browser cache"
+    ],
+    "answer": 0,
+    "explanation": "Object storage scales cheaply and a CDN serves images fast worldwide. Databases are for small structured data; local disks vanish when servers are replaced.",
+    "hint": "Big files, read often, from everywhere."
+  },
+  {
+    "id": "ar-email",
+    "type": "architecture",
+    "skill": "System design",
+    "difficulty": 1,
+    "prompt": "Sending a welcome email makes sign-up take 3 seconds. Best fix?",
+    "choices": [
+      "Put the email on a message queue and let a background worker send it",
+      "Buy a faster email server",
+      "Send the email before creating the account",
+      "Remove the welcome email"
+    ],
+    "answer": 0,
+    "explanation": "Queues move slow side effects off the request path: sign-up returns instantly and the worker retries if email fails.",
+    "hint": "Does the user need to wait for the email?"
+  },
+  {
+    "id": "ar-cache",
+    "type": "architecture",
+    "skill": "System design",
+    "difficulty": 1,
+    "prompt": "A read-heavy product page hits the database on every view. First improvement?",
+    "choices": [
+      "Cache popular data (for example Redis) with an expiry time",
+      "Add more columns to the table",
+      "Switch to a different programming language",
+      "Make users log in first"
+    ],
+    "answer": 0,
+    "explanation": "Most views ask for the same data. A cache answers repeats from memory and protects the database. Expiry keeps it fresh.",
+    "hint": "Same question, asked thousands of times."
+  },
+  {
+    "id": "ar-cdn",
+    "type": "architecture",
+    "skill": "System design",
+    "difficulty": 1,
+    "prompt": "Users worldwide say images and JavaScript load slowly. What helps most?",
+    "choices": [
+      "A CDN that serves static files from servers near each user",
+      "A bigger database",
+      "More columns in the user table",
+      "Compress the database backups"
+    ],
+    "answer": 0,
+    "explanation": "A CDN caches static files at edge locations close to users, cutting distance and load on your servers.",
+    "hint": "The problem is distance."
+  },
+  {
+    "id": "ar-consistency",
+    "type": "architecture",
+    "skill": "System design",
+    "difficulty": 1,
+    "prompt": "Which feature needs strong consistency the most?",
+    "choices": [
+      "A bank account balance",
+      "The like count on a post",
+      "A video's view counter",
+      "A trending topics list"
+    ],
+    "answer": 0,
+    "explanation": "Money can't be a little out of date. Likes, views and trends can be eventually consistent.",
+    "hint": "Where would a stale value cost real money?"
+  },
+  {
+    "id": "bp-parking",
+    "type": "blueprint",
+    "skill": "OOP design",
+    "difficulty": 1,
+    "prompt": "Parking lot design: pick the 3 classes that belong in the core model.",
+    "choices": [
+      "ParkingLot",
+      "ParkingSpot",
+      "Vehicle",
+      "DatabaseConnection",
+      "HttpServer"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "The domain is lots, spots and vehicles. Databases and servers are infrastructure, not part of the core model.",
+    "hint": "Model the real-world things first."
+  },
+  {
+    "id": "bp-vehicles",
+    "type": "blueprint",
+    "skill": "OOP design",
+    "difficulty": 1,
+    "prompt": "Car, Truck and Motorcycle all have a plate number and a size. Best design?",
+    "choices": [
+      "An abstract Vehicle class that Car, Truck and Motorcycle extend",
+      "Three unrelated classes with the fields copied",
+      "One giant class with every field for every vehicle type",
+      "Store vehicles as plain strings"
+    ],
+    "answer": 0,
+    "explanation": "Shared data and behavior live in the base class; each subclass adds what's different. No copy-paste.",
+    "hint": "Shared fields suggest a shared parent."
+  },
+  {
+    "id": "bp-elevator",
+    "type": "blueprint",
+    "skill": "OOP design",
+    "difficulty": 1,
+    "prompt": "Elevator system: who should decide which elevator answers a hall call?",
+    "choices": [
+      "An ElevatorController (dispatcher) that assigns requests",
+      "Each Button object",
+      "The Floor class",
+      "Every elevator on its own, with no coordination"
+    ],
+    "answer": 0,
+    "explanation": "One controller sees all elevators and assigns the best one. Single responsibility: buttons just send requests.",
+    "hint": "Someone has to see the whole picture."
+  },
+  {
+    "id": "bp-library",
+    "type": "blueprint",
+    "skill": "OOP design",
+    "difficulty": 1,
+    "prompt": "Library system: a Member borrows a Book. Where does the due date belong?",
+    "choices": [
+      "On a Loan object that links the Member and the Book",
+      "On the Book",
+      "On the Member",
+      "On the Library"
+    ],
+    "answer": 0,
+    "explanation": "A due date belongs to one borrowing, not to the book or member forever. A Loan (association) object holds it.",
+    "hint": "The same book is borrowed many times."
+  }
+]
