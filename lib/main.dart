@@ -23,12 +23,8 @@ Future<void> main() async {
             loadSaves: BreachStore.instance.load,
             next: () => const BreachHomeScreen(),
             extraFonts: [CodeBlock.style(14, Colors.white)],
-            // The themes' own line 4 talks about exam objectives.
-            contentLines: const {
-              'neon': 'INDEXING BREACH ROOMS',
-              'terminal': 'SCANNING TARGET ROOMS',
-              'forest': 'Mapping the dungeon',
-            },
+            // The theme's own line 4 talks about exam objectives.
+            contentLines: const {'forest': 'Mapping the caves'},
           ),
   ));
 }

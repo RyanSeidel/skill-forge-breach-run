@@ -12,12 +12,12 @@ import 'package:forge_ui/forge_ui.dart';
 import '../widgets/code_block.dart';
 
 /// Screenshot mode, only in builds made with --dart-define=SHOTS=true.
-/// Opens one screen with sample data: ?shot=merchant&theme=forest
+/// Opens one screen with sample data: ?shot=merchant
 const shotsEnabled = bool.fromEnvironment('SHOTS');
 
 Future<Widget> buildShot() async {
   final q = Uri.base.queryParameters;
-  ThemeController.current.value = GameThemes.byId(q['theme'] ?? 'neon');
+  ThemeController.current.value = GameThemes.byId(q['theme'] ?? 'forest');
   await RoomBank.instance.load();
   await GoogleFonts.pendingFonts([
     for (final t in GameThemes.all) ...t.fonts,
