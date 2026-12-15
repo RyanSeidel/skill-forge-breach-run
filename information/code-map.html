@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill Forge code map</title>
+<meta name="claude:search" content="Visual map of a Flutter study game split into three repositories: a shared UI package and two separate apps, Security+ practice and the Breach Run interview roguelike. Shows how the apps depend on the package, which file does what as folder cards per repo, the startup chain, the single Forest theme, Breach Run room types, keyboard controls as keycaps, and where to change things. Dark plum page with cyan and pink accents, like a project cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140c26;--panel:#20143b;--deep:#1a1031;--ink:#efeaff;--dim:#a99fca;--cy:#22e4f0;--pk:#ff52b9;--gr:#8fd14f;--line:#3a2b63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 64px}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Orbitron,sans-serif;margin:0 0 12px}
+h2{font:600 21px/1.2 Orbitron,sans-serif;margin:52px 0 16px;color:var(--cy)}
+h3.repo{font:700 20px Rajdhani,sans-serif;margin:30px 0 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+h3.repo small{color:var(--dim);font-weight:500;font-size:15px}
+.lead{font-size:20px;max-width:68ch;margin:0;color:var(--dim)}
+code{font:600 15px Rajdhani,sans-serif;color:var(--cy);overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px}
+nav a{color:var(--cy);font-weight:700;text-decoration:none;border-bottom:1px solid transparent;flex:none}
+nav a:hover,nav a:focus-visible{border-color:var(--cy);outline:none}
+
+/* repos */
+.repos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px}
+.app,.pkg{background:var(--panel);border:1px solid var(--cy);padding:16px 18px}
+.app.br{border-color:var(--pk)}
+.pkg{grid-column:1/-1;border-color:var(--gr);border-width:2px}
+.app b,.pkg b{display:block;font:700 20px Rajdhani,sans-serif}
+.app i,.pkg i{display:block;font-style:normal;color:var(--cy);font-weight:600;font-size:15px}
+.app span,.pkg span{display:block;color:var(--dim);font-size:15px;line-height:1.35;margin-top:6px}
+.dep{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;text-align:center;color:var(--gr);font-weight:700;font-size:15px;margin:-6px 0}
+.dep div::before{content:"↓";display:block;font-size:24px;line-height:1}
+@media(max-width:640px){.repos,.dep{grid-template-columns:1fr}.dep div+div{display:none}}
+
+/* file map */
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.dir{background:var(--deep);border:1px solid var(--line);padding:16px}
+.dir h4{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:700 18px Rajdhani,sans-serif;color:var(--pk)}
+.dir h4 svg{width:22px;height:22px;flex:none}
+.dir p{margin:-6px 0 12px;color:var(--dim);font-size:15px}
+.f{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;align-items:center;padding:10px 12px;margin-top:8px;background:var(--panel);border-left:3px solid var(--cy)}
+.f svg{grid-row:span 2;width:26px;height:26px}
+.f b{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.f span{color:var(--dim);font-size:15px;line-height:1.3}
+.f.gen{border-left-color:var(--dim);opacity:.8}
+
+/* startup chain */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:0}
+.step{flex:1 1 150px;background:var(--panel);border:1px solid var(--cy);padding:14px 14px 12px}
+.step b{display:block;font:700 17px Rajdhani,sans-serif}
+.step span{color:var(--dim);font-size:15px;line-height:1.3;display:block}
+.step.pk{border-color:var(--pk)}.step.gr{border-color:var(--gr)}
+.arrow{flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:var(--pk);font:700 22px Rajdhani,sans-serif}
+@media(max-width:700px){.chain{flex-direction:column}.arrow{flex-basis:30px}.arrow::before{content:"↓"}.arrow i{display:none}}
+.note{margin-top:12px;color:var(--dim);font-size:15px;max-width:80ch}
+
+/* theme */
+.theme{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media(max-width:700px){.theme{grid-template-columns:1fr}}
+.th{border:2px solid #ffd34e;padding:18px 16px;min-height:150px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(#5db7f0 0 58%,#8fd14f 58% 70%,#6b4423 70%)}
+.th b{font:800 26px monospace;letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 #1e140a}
+.th span,.th small{color:#fff;text-shadow:1px 1px 0 #1e140a;font-size:15px;line-height:1.3}
+.th span{flex:1}
+.th em{font-style:normal;font-weight:700;font-size:15px;color:#ffd34e;text-shadow:1px 1px 0 #1e140a}
+.add{background:var(--deep);border:1px solid var(--line);padding:14px 16px}
+.add b{display:block;margin-bottom:6px}
+.add ol{margin:0;padding-left:22px;color:var(--dim);font-size:15px}
+.add li+li{margin-top:4px}
+
+/* rooms */
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.rm{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--deep);border:1px solid var(--line);border-left:3px solid var(--cy);padding:10px 14px}
+.rm.big{border-left-color:var(--pk)}
+.rm b{font-size:17px}.rm em{font-style:normal;font-weight:700;color:var(--pk);font-size:18px}
+.rm span{grid-column:1/-1;color:var(--dim);font-size:15px;line-height:1.3}
+
+/* controls */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.key{display:flex;align-items:center;gap:14px;background:var(--deep);border:1px solid var(--line);padding:14px}
+.caps{display:flex;gap:6px;flex:none}
+kbd{display:inline-grid;place-items:center;min-width:42px;height:42px;padding:0 8px;background:var(--panel);border:1px solid var(--cy);border-bottom-width:4px;font:700 15px Orbitron,sans-serif;color:var(--ink)}
+.key b{display:block;font-size:17px}
+.key span{color:var(--dim);font-size:15px;line-height:1.3}
+
+/* layers + rows */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;align-items:start}
+figure{margin:0;background:var(--deep);border:1px solid var(--line);padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{margin-top:10px;color:var(--dim);font-size:15px}
+.ly{fill:var(--panel);stroke:var(--cy);stroke-width:1.5}
+.ly2{fill:var(--panel);stroke:var(--pk);stroke-width:1.5}
+.lt{fill:var(--ink);font:700 15px Rajdhani,sans-serif}
+.ls{fill:var(--dim);font:500 13px Rajdhani,sans-serif}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr);gap:10px;align-items:center;background:var(--deep);border:1px solid var(--line);padding:10px 14px}
+.row i{color:var(--pk);font-style:normal;font-weight:700}
+.row code{text-align:end}
+.row code small{display:block;color:var(--dim);font-weight:500;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Skill Forge code map</h1>
+<p class="lead">Skill Forge is now three repos side by side in your <code>GitHub</code> folder: a shared package that holds the look, and two apps that each open on their own. Change the package once and both games pick it up on their next build.</p>
+<nav class="scroll"><a href="#repos">Repos</a><a href="#files">Files</a><a href="#start">How it starts</a><a href="#theme">Theme</a><a href="#rooms-h">Breach rooms</a><a href="#controls">Controls</a><a href="#change">Want to change…</a></nav>
+
+<h2 id="repos">Three repos, one shared package</h2>
+<div class="repos">
+  <div class="app"><b>skill-forge-security-plus</b><i>package secplus_game</i><span>Security+ exam practice: tests, review, flashcards, retry missed, progress. 552 questions.</span></div>
+  <div class="app br"><b>skill-forge-breach-run</b><i>package breach_run</i><span>Interview-prep roguelike: floors of rooms, real code running, merchant, bosses. 177 rooms.</span></div>
+  <div class="dep"><div>forge_ui: path: ../skill-forge-ui</div><div>forge_ui: path: ../skill-forge-ui</div></div>
+  <div class="pkg"><b>skill-forge-ui</b><i>package forge_ui · not an app, nothing to launch</i><span>The Forest theme, background scene, buttons, panels, loading screen, settings dialog, music and sounds, the app shell. Each app imports it with one line: <code>import 'package:forge_ui/forge_ui.dart';</code></span></div>
+</div>
+<p class="note">The path dependency means the three folders must stay next to each other. Old combined version: <code>Learning_Tool</code>, kept as an archive.</p>
+
+<h2 id="files">Files</h2>
+<div id="map"></div>
+
+<h2 id="start">How it starts</h2>
+<div class="chain">
+  <div class="step"><b>main.dart</b><span>in each app</span></div>
+  <div class="arrow"><i>→</i></div>
+  <div class="step"><b>ForgeBrand</b><span>set from the app's app_info.dart: name, subtitle, version</span></div>
+  <div class="arrow"><i>→</i></div>
+  <div class="step gr"><b>ForgeApp</b><span>forge_ui: theme, mouse tracking, window title</span></div>
+  <div class="arrow"><i>→</i></div>
+  <div class="step gr"><b>LoadingScreen</b><span>forge_ui: boot log, audio, fonts, then the app's own loaders</span></div>
+  <div class="arrow"><i>→</i></div>
+  <div class="step pk"><b>App home</b><span>Security+ main menu, or Breach Run home</span></div>
+</div>
+<p class="note">The loading screen is shared, so each app tells it what to load. Security+ passes <code>QuestionBank.load</code> and <code>ProgressStore.load</code>; Breach Run passes <code>RoomBank.load</code>, <code>BreachStore.load</code> and its code font. Green boxes live in forge_ui.</p>
+
+<h2 id="theme">Theme</h2>
+<div class="theme">
+  <div class="th"><b>FOREST</b><span>Pixel sky, hills, trees, falling leaves, blocky buttons. The only theme left: Neon and Terminal were removed because they lagged.</span><em>♪ Forest Path</em><small>Breach Run: Travelling Trader · gems · hearts · chambers</small></div>
+  <div class="add"><b>To bring a second theme back</b><ol>
+    <li>Add it to <code>themes.dart</code> and its scene to <code>widgets/backgrounds/</code> in forge_ui.</li>
+    <li>Add its music to forge_ui <code>assets/audio/</code> and <code>audio_service.dart</code>.</li>
+    <li>Give Breach Run its words in <code>flavor.dart</code>.</li>
+    <li>The theme picker in Settings shows up again by itself once there are two themes.</li>
+  </ol></div>
+</div>
+
+<h2 id="rooms-h">Breach Run rooms</h2>
+<p class="lead" style="margin-bottom:16px">177 entries across 16 types, 3 of them bosses. Code rooms are typed and run for real on desktop; the rest are one quick question. The number is how many of that type exist today.</p>
+<div class="rooms" id="rooms"></div>
+
+<h2 id="controls">Controls</h2>
+<h3 class="repo">Both apps</h3>
+<div class="keys" id="k0"></div>
+<h3 class="repo">Security+</h3>
+<div class="keys" id="k1"></div>
+<h3 class="repo">Breach Run</h3>
+<div class="keys" id="k2"></div>
+
+<div class="two">
+<section>
+<h2>Every screen is a stack of layers</h2>
+<figure>
+<svg viewBox="0 0 460 330" role="img" aria-label="Four layers stacked from back to front: forest background, content, corner text and toggles, then the overlay on top.">
+<g id="layers"></g>
+</svg>
+<figcaption>Drawn back to front, all from forge_ui. A Focus widget around the stack catches the keyboard.</figcaption>
+</figure>
+</section>
+<section>
+<h2 id="change">Want to change…</h2>
+<div class="rows" id="rows"></div>
+</section>
+</div>
+</main>
+
+<script>
+{
+const ic = {
+  folder:'<svg viewBox="0 0 24 24"><path d="M2 6h8l2 2h10v11H2z" fill="none" stroke="#ff52b9" stroke-width="2"/></svg>',
+  dart:'<svg viewBox="0 0 26 26"><path d="M5 3h11l6 6v14H5z" fill="none" stroke="#22e4f0" stroke-width="2"/><path d="M16 3v6h6" fill="none" stroke="#22e4f0" stroke-width="2"/></svg>',
+  play:'<svg viewBox="0 0 26 26"><path d="M7 4l15 9-15 9z" fill="#22e4f0"/></svg>',
+  palette:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#22e4f0" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#ff52b9"/><circle cx="15" cy="8" r="2" fill="#22e4f0"/><circle cx="17" cy="14" r="2" fill="#efeaff"/></svg>',
+  sound:'<svg viewBox="0 0 26 26"><path d="M3 10h5l6-5v16l-6-5H3z" fill="#22e4f0"/><path d="M18 9a6 6 0 0 1 0 8M21 6a10 10 0 0 1 0 14" fill="none" stroke="#22e4f0" stroke-width="2"/></svg>',
+  grid:'<svg viewBox="0 0 26 26"><path d="M13 6L2 22M13 6L24 22M13 6v16M2 22h22M5 17h16M8 12h10" fill="none" stroke="#22e4f0" stroke-width="1.8"/></svg>',
+  glitch:'<svg viewBox="0 0 26 26"><text x="3" y="20" font-size="17" font-weight="800" font-family="Orbitron,sans-serif" fill="#ff52b9">A</text><text x="6" y="20" font-size="17" font-weight="800" font-family="Orbitron,sans-serif" fill="#22e4f0">A</text></svg>',
+  button:'<svg viewBox="0 0 26 26"><path d="M6 7h17v12H3V10z" fill="none" stroke="#22e4f0" stroke-width="2"/><path d="M9 13h9" stroke="#22e4f0" stroke-width="2"/></svg>',
+  swap:'<svg viewBox="0 0 26 26"><rect x="3" y="5" width="13" height="10" fill="none" stroke="#a99fca" stroke-width="2"/><rect x="9" y="11" width="14" height="11" fill="#20143b" stroke="#22e4f0" stroke-width="2"/></svg>',
+  boot:'<svg viewBox="0 0 26 26"><rect x="2" y="4" width="22" height="18" fill="none" stroke="#22e4f0" stroke-width="2"/><path d="M6 10l4 3-4 3M12 17h7" fill="none" stroke="#22e4f0" stroke-width="2"/></svg>',
+  menu:'<svg viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#22e4f0" stroke-width="2.4"/></svg>',
+  wait:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#22e4f0" stroke-width="2"/><path d="M13 7v6l4 3" fill="none" stroke="#22e4f0" stroke-width="2"/></svg>',
+  wave:'<svg viewBox="0 0 26 26"><path d="M3 13h3l2-7 3 14 3-10 2 6 2-3h5" fill="none" stroke="#22e4f0" stroke-width="2"/></svg>',
+  tree:'<svg viewBox="0 0 26 26"><rect x="5" y="3" width="16" height="5" fill="#8fd14f"/><rect x="3" y="8" width="20" height="7" fill="#5fa83a"/><rect x="11" y="15" width="4" height="8" fill="#8a5a2b"/></svg>',
+  scan:'<svg viewBox="0 0 26 26"><rect x="2" y="4" width="22" height="18" fill="none" stroke="#22e4f0" stroke-width="2"/><path d="M4 9h18M4 13h18M4 17h18" stroke="#ff52b9" stroke-width="1"/></svg>',
+  gear:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="8" fill="none" stroke="#a99fca" stroke-width="3" stroke-dasharray="3 2.4"/><circle cx="13" cy="13" r="3" fill="#a99fca"/></svg>',
+};
+
+const repos = [
+ {name:'skill-forge-ui', note:'package forge_ui: shared by both apps', dirs:[
+  {name:'lib/', note:'The front door', files:[
+    ['dart','forge_ui.dart','Exports everything below, so apps need one import'],
+  ]},
+  {name:'lib/src/', note:'App shell and small shared bits', files:[
+    ['play','forge_app.dart','ForgeApp: theme, mouse tracking, home screen'],
+    ['dart','brand.dart','ForgeBrand: name, subtitle, version each app fills in'],
+    ['dart','stat.dart','Stat: right / total counter used by both saves'],
+  ]},
+  {name:'lib/src/themes/', note:'The look of everything', files:[
+    ['palette','game_theme.dart','What a theme holds: colours, fonts, buttons, music'],
+    ['palette','themes.dart','Forest, plus saving the choice'],
+  ]},
+  {name:'lib/src/screens/', note:'Screens both apps use', files:[
+    ['boot','loading_screen.dart','Boot log, progress bar, press any key; runs the app\'s loaders'],
+    ['gear','settings_dialog.dart','Volume sliders (theme picker only if 2+ themes)'],
+  ]},
+  {name:'lib/src/widgets/', note:'Reusable effects and parts', files:[
+    ['tree','backgrounds/forest_background.dart','Pixel sky, hills, trees, leaves'],
+    ['wait','backgrounds/scene.dart','Shared clock and mouse smoothing'],
+    ['swap','themed_backdrop.dart','Draws the theme\'s background'],
+    ['scan','overlays.dart','Vignette and overlay on top'],
+    ['glitch','glitch_text.dart','Floating title'],
+    ['button','game_button.dart','Buttons styled by the theme'],
+    ['button','quiz_ui.dart','Panels, answer tiles, bars, dialogs, letter()'],
+    ['sound','music_toggle.dart','Corner mute button'],
+    ['swap','transitions.dart','Zoom and flash between screens'],
+    ['wait','parallax.dart','Tracks the mouse for depth'],
+  ]},
+  {name:'lib/src/services/', note:'Behind the scenes', files:[
+    ['sound','audio_service.dart','Music, sound effects, volumes'],
+    ['gear','app_exit.dart','quitGame() for the Quit buttons'],
+  ]},
+  {name:'assets/audio/', note:'Served as packages/forge_ui/assets/…', files:[
+    ['wave','forest_theme.wav','Forest music'],
+    ['wave','sfx_*.wav','Hover, click, start, back, blip'],
+  ]},
+  {name:'test/', note:'For checking', files:[
+    ['gear','forge_ui_test.dart','Themes complete, letter(), Stat','gen'],
+  ]},
+ ]},
+ {name:'skill-forge-security-plus', note:'package secplus_game: the Security+ app', dirs:[
+  {name:'lib/', note:'Starting point', files:[
+    ['play','main.dart','Fills ForgeBrand, loads questions and saves, opens the menu'],
+    ['dart','app_info.dart','SKILL FORGE · SECURITY+ PRACTICE · version'],
+  ]},
+  {name:'lib/screens/', note:'Home screen', files:[
+    ['menu','main_menu_screen.dart','Start test, flashcards, retry, progress, settings, quit'],
+  ]},
+  {name:'lib/screens/quiz/', note:'The study screens', files:[
+    ['menu','test_setup_screen.dart','Pick length, domains, timer'],
+    ['boot','test_screen.dart','Exam: pick, flag, grid, submit; compact for 6 choices'],
+    ['grid','results_screen.dart','Score, domain bars, focus areas'],
+    ['wait','review_screen.dart','Missed: your pick, answer, why'],
+    ['swap','flashcards_screen.dart','Flip cards from missed only'],
+    ['wave','progress_screen.dart','Trend, history, reset'],
+    ['play','retry.dart','Retry missed as a shuffled test'],
+  ]},
+  {name:'lib/quiz/', note:'Quiz engine, no screens', files:[
+    ['dart','question.dart','One question, shuffle choices'],
+    ['dart','question_bank.dart','Loads every JSON in assets/data'],
+    ['palette','scoring.dart','Scaled score, strengths, messages'],
+    ['gear','progress_store.dart','Saves missed, stats, history'],
+  ]},
+  {name:'assets/data/', note:'Question bank: add more .json files here', files:[
+    ['dart','security_plus_parts_1_2.json','501 questions, parts 1–7'],
+    ['dart','security_plus_focus_topics.json','51 tricky-detail questions: CVSS, CVE, hashing…'],
+  ]},
+  {name:'lib/dev/ + test/ + information/', note:'For checking and reading, not in the app', files:[
+    ['gear','shots.dart','Screenshot mode: ?shot=quiz&q=<id>','gen'],
+    ['gear','quiz_test.dart','Bank loads, ids unique, scoring','gen'],
+    ['gear','information/','This map, the flowchart, build notes, practice PDF','gen'],
+  ]},
+ ]},
+ {name:'skill-forge-breach-run', note:'package breach_run: the Breach Run app', dirs:[
+  {name:'lib/', note:'Starting point', files:[
+    ['play','main.dart','Fills ForgeBrand, loads rooms and saves, opens the home'],
+    ['dart','app_info.dart','BREACH RUN · CODE · DESIGN · INTERVIEWS · version'],
+  ]},
+  {name:'lib/breach/', note:'Breach Run engine, no screens', files:[
+    ['dart','room.dart','16 room types, code tests, answers, clarifyWhy'],
+    ['dart','room_bank.dart','Loads every JSON in assets/breach'],
+    ['play','run_state.dart','Floors, lives, credits, streak, items, prices'],
+    ['boot','code_runner.dart','Runs typed code against tests'],
+    ['boot','code_runner_io.dart','Desktop: Python, C++ (g++ or Visual Studio), Java'],
+    ['gear','code_runner_stub.dart','Web: no code running','gen'],
+    ['tree','flavor.dart','Cave words: hearts, gems, Travelling Trader, floor names'],
+    ['gear','breach_store.dart','Saves runs, XP, level, skills, missed'],
+  ]},
+  {name:'lib/screens/breach/', note:'The Breach Run screens', files:[
+    ['menu','breach_home_screen.dart','Stats, language, difficulty, start, quit'],
+    ['play','run_screen.dart','HUD, floor intro, result, merchant, summary'],
+    ['boot','code_room.dart','Clarify (shuffled), code editor, run tests, Big-O'],
+    ['button','choice_room.dart','Quick rooms, AI review, spot the bug, items'],
+  ]},
+  {name:'lib/widgets/', note:'Only Breach needs it', files:[
+    ['boot','code_block.dart','Code with line numbers, clickable lines'],
+  ]},
+  {name:'assets/breach/', note:'Breach Run rooms', files:[
+    ['dart','algo_rooms.json','103 interview algorithm problems, generated'],
+    ['dart','code_rooms.json','8 hand-written coding problems'],
+    ['dart','quick_rooms.json','43 quick questions'],
+    ['dart','interview_rooms.json','20 stories, design, AI review'],
+    ['dart','bosses.json','3 bosses, 3 or 4 stages each'],
+  ]},
+  {name:'tool/breach/', note:'Python that writes the room JSON', files:[
+    ['gear','gen_breach.py','Writes the hand-written rooms and bosses','gen'],
+    ['gear','algos_01 … 09_*.py','103 problems, one add() each, via algo_lib.py','gen'],
+    ['gear','gen_algos.py','Runs the reference code, writes algo_rooms.json','gen'],
+    ['gear','verify_algos.py','Every solution passes, every starter fails','gen'],
+  ]},
+  {name:'lib/dev/ + test/', note:'For checking, not in the app', files:[
+    ['gear','shots.dart','Screenshot mode for Breach screens','gen'],
+    ['gear','breach_test.dart','Content, runs, code runner','gen'],
+    ['gear','algo_rooms_test.dart','Runs all 103 algorithm rooms (about 2 min)','gen'],
+  ]},
+ ]},
+];
+
+document.getElementById('map').innerHTML = repos.map(r => `
+  <h3 class="repo">${r.name}<small>${r.note}</small></h3>
+  <div class="map">${r.dirs.map(d => `
+    <div class="dir">
+      <h4>${ic.folder}${d.name}</h4>
+      <p>${d.note}</p>
+      ${d.files.map(([i,n,t,g]) => `<div class="f ${g||''}">${ic[i]}<b>${n}</b><span>${t}</span></div>`).join('')}
+    </div>`).join('')}</div>`).join('');
+
+const keys = [
+ [
+  [['↑','↓'],'Move','highlight a button (or W and S)'],
+  [['Enter'],'Select','run the highlighted button'],
+  [['Mouse'],'Hover / click','highlight / select'],
+  [['Any'],'Start','on the loading screen'],
+  [['Esc'],'Back','leave a screen or dialog'],
+ ],[
+  [['A–E'],'Answer','in a test (or 1–6)'],
+  [['←','→'],'Move','between questions'],
+  [['F'],'Flag','mark to revisit'],
+  [['G'],'Grid','jump to any question'],
+  [['Space'],'Flip','a flashcard'],
+ ],[
+  [['A–E'],'Pick','in a room (or 1–5)'],
+  [['Tab'],'Indent','4 spaces in the code editor'],
+  [['Esc'],'Abandon','a run (asks first, still saved)'],
+ ]];
+keys.forEach((list,i) => document.getElementById('k'+i).innerHTML = list.map(([c,a,b]) => `
+  <div class="key"><div class="caps">${c.map(k=>`<kbd>${k}</kbd>`).join('')}</div>
+  <div><b>${a}</b><span>${b}</span></div></div>`).join(''));
+
+const layers = [
+  ['ThemedOverlay','vignette on top','ly2'],
+  ['Corner UI','version, controls, music toggle','ly'],
+  ['Content','title, buttons, panels','ly'],
+  ['ThemedBackground','the forest scene','ly'],
+];
+document.getElementById('layers').innerHTML = layers.map(([t,s,c],i) => {
+  const y = 20 + i*76, x = 60 - i*14;
+  return `<polygon points="${x+60},${y} ${x+340},${y} ${x+290},${y+58} ${x+10},${y+58}" class="${c}"/>
+  <text x="${x+70}" y="${y+27}" class="lt">${t}</text>
+  <text x="${x+70}" y="${y+46}" class="ls">${s}</text>`;
+}).join('') + `<text x="452" y="54" class="ls" text-anchor="end">front</text><text x="452" y="282" class="ls" text-anchor="end">back</text>`;
+
+const UI='skill-forge-ui', SP='security-plus', BR='breach-run';
+const rows = [
+  ['App name, version','app_info.dart','each app'],
+  ['Colours, fonts, boot text','themes.dart',UI],
+  ['Forest scene','forest_background.dart',UI],
+  ['Button shape and size','game_button.dart',UI],
+  ['Loading screen','loading_screen.dart',UI],
+  ['Settings dialog','settings_dialog.dart',UI],
+  ['Music and sounds','audio_service.dart',UI],
+  ['Security+ menu buttons','main_menu_screen.dart',SP],
+  ['Questions','assets/data/*.json',SP],
+  ['Pass line, score messages','scoring.dart',SP],
+  ['What Security+ saves','progress_store.dart',SP],
+  ['Breach home','breach_home_screen.dart',BR],
+  ['Rooms and bosses','tool/breach/*.py, then regenerate',BR],
+  ['Lives, prices, items','run_state.dart',BR],
+  ['Hearts, gems, trader names','flavor.dart',BR],
+  ['Compilers and time limit','code_runner_io.dart',BR],
+  ['Window title and size','windows/runner/main.cpp','each app'],
+  ['Packages','pubspec.yaml','each repo'],
+];
+document.getElementById('rows').innerHTML = rows.map(([a,b,r]) =>
+  `<div class="row"><span>${a}</span><i>→</i><code>${b}<small>${r}</small></code></div>`).join('');
+
+const rooms = [
+  ['Code',111,'Clarify, type a solution, run tests, pick the Big-O',1],
+  ['Predict output',8,'What does this code print?'],
+  ['Big-O',6,'Time or space of a snippet'],
+  ['Language',6,'Python and C++ trivia'],
+  ['Architecture',5,'Caching, queues, CDNs, consistency',1],
+  ['SQL',5,'Pick the query or its result'],
+  ['Story',4,'Strongest behavioral answer (STAR)',1],
+  ['AI review',4,'Which AI-written solution is best?',1],
+  ['Blueprint',4,'Object-oriented design: which classes, who owns what',1],
+  ['Spot the bug',4,'Click the line with the bug'],
+  ['APIs & networking',4,'Status codes, methods, what a URL does'],
+  ['Git & Linux',4,'Commands and what they do'],
+  ['Break it',3,'Pick every input that breaks the code'],
+  ['Concurrency',3,'Races, locks, deadlock'],
+  ['Security',3,'Holes in code, secrets, passwords'],
+  ['Boss',3,'LRU cache, scale a service, mock interview',1],
+];
+document.getElementById('rooms').innerHTML = rooms.map(([n,c,d,b]) =>
+  `<div class="rm ${b?'big':''}"><b>${n}</b><em>${c}</em><span>${d}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

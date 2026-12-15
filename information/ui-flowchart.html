@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill Forge UI flow</title>
+<meta name="claude:search" content="Flowchart and architecture diagrams for two Flutter study games that share one UI package: Security+ exam practice and the Breach Run coding roguelike. Shows each app's path from launch through a shared boot loading screen to its own home screen, how the apps and the shared package fit together in code, the quiz loop and the run loop of rooms, lives and a merchant. Dark plum page with cyan, pink and green line diagrams, like a software design document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140c26;--panel:#20143b;--ink:#efeaff;--dim:#a99fca;--cy:#22e4f0;--pk:#ff52b9;--gr:#8fd14f;--line:#3a2b63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rajdhani,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 64px}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Orbitron,sans-serif;margin:0 0 14px;letter-spacing:.02em}
+h2{font:600 22px/1.2 Orbitron,sans-serif;margin:56px 0 6px;color:var(--cy)}
+p{max-width:68ch;margin:0 0 12px;color:var(--dim)}
+.lead{font-size:20px;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 26px;margin:22px 0 6px;padding:14px 18px;border:1px solid var(--line);background:var(--panel)}
+.legend span{display:flex;align-items:center;gap:10px;font-weight:600}
+.legend svg{width:46px;height:26px;flex:none}
+figure{margin:18px 0 0;padding:18px;background:#1a1031;border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;min-width:920px}
+figcaption{margin-top:12px;color:var(--dim);font-size:16px;max-width:80ch}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px}
+nav a{color:var(--cy);font-weight:700;text-decoration:none;border-bottom:1px solid transparent;flex:none}
+nav a:hover,nav a:focus-visible{border-color:var(--cy);outline:none}
+/* diagram parts */
+.n{fill:var(--panel);stroke:var(--cy);stroke-width:1.6}
+.term{stroke:var(--ink)}
+.g{stroke:var(--gr)}
+.p{stroke:var(--pk)}
+.dec{fill:#2a1640;stroke:var(--pk);stroke-width:1.6}
+.dlg{fill:var(--panel);stroke:var(--pk);stroke-width:1.4}
+.t{fill:var(--ink);font:700 16px Rajdhani,sans-serif}
+.s{fill:var(--dim);font:500 13.5px Rajdhani,sans-serif}
+.e{fill:none;stroke:var(--dim);stroke-width:1.5}
+.ret{fill:none;stroke:var(--pk);stroke-width:1.4;stroke-dasharray:5 4}
+.el{fill:var(--pk);font:600 13px Rajdhani,sans-serif}
+.band{fill:var(--dim);font:700 14px Orbitron,sans-serif}
+.mid{text-anchor:middle}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,2fr) 44px;gap:12px;align-items:center;padding:10px 14px;background:#1a1031;border:1px solid var(--line)}
+.bar span{color:var(--dim);font-size:15px}
+.bar i{display:block;height:12px;width:var(--w);background:var(--cy)}
+.bar em{font-style:normal;font-weight:700;color:var(--pk);text-align:end}
+@media(max-width:640px){.bar{grid-template-columns:1fr 44px}.bar span,.bar i{grid-column:1/-1}}
+@media (prefers-reduced-motion:no-preference){nav a{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<main>
+<h1>How Skill Forge works</h1>
+<p class="lead">Skill Forge is two separate apps that share one look. <b>Security+</b> is exam practice: tests, review, flashcards from missed questions, retries and progress. <b>Breach Run</b> is interview prep as a roguelike: floors of rooms, lives, a merchant after each room and a boss at the end. Each opens on its own from its own shortcut, boots through the same loading screen, then goes straight to its own home. Both use the Forest theme and the parts in the shared <b>forge_ui</b> package, and each keeps its own saved progress.</p>
+<nav class="scroll"><a href="#flow">Screen flow</a><a href="#code">Code architecture</a><a href="#loop">Quiz loop</a><a href="#run">Breach Run loop</a><a href="#items">Merchant items</a></nav>
+
+<div class="legend" aria-label="Symbol key">
+  <span><svg viewBox="0 0 46 26"><rect x="2" y="3" width="42" height="20" rx="10" class="n term"/></svg>Start or end</span>
+  <span><svg viewBox="0 0 46 26"><rect x="2" y="3" width="42" height="20" class="n"/></svg>Screen or part</span>
+  <span><svg viewBox="0 0 46 26"><rect x="2" y="3" width="42" height="20" class="n g"/></svg>From forge_ui, shared</span>
+  <span><svg viewBox="0 0 46 26"><polygon points="23,2 44,13 23,24 2,13" class="dec"/></svg>Decision</span>
+  <span><svg viewBox="0 0 46 26"><rect x="2" y="3" width="42" height="20" class="dlg"/><rect x="6" y="7" width="34" height="12" class="dlg"/></svg>Dialog</span>
+  <span><svg viewBox="0 0 46 26"><path d="M2 13H44" class="ret"/></svg>Way back</span>
+</div>
+
+<h2 id="flow">Screen flow</h2>
+<p>What the player sees in each app, from opening it to every menu choice. The two apps never open each other.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1330 560" role="img" aria-label="Screen flow for two apps. Security+: launch, shared loading screen, key press, main menu, then study screens, a settings dialog or exit; Esc or Back returns to the main menu. Breach Run: launch, shared loading screen, key press, Breach Run home, then a run, the how-it-works dialog, a settings dialog or exit; Esc abandons a run back to home.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a99fca"/></marker>
+<marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff52b9"/></marker></defs>
+
+<text x="20" y="30" class="band">Security+ app</text>
+<rect x="20" y="102" width="120" height="56" rx="28" class="n term"/>
+<text x="80" y="135" class="t mid">App launch</text>
+<path d="M140 130H188" class="e" marker-end="url(#a1)"/>
+<rect x="190" y="70" width="200" height="120" class="n g"/>
+<text x="290" y="98" class="t mid">Loading screen</text>
+<text x="290" y="122" class="s mid">Boot log, audio, fonts</text>
+<text x="290" y="142" class="s mid">552 questions, saves</text>
+<text x="290" y="162" class="s mid">Title: press any key</text>
+<path d="M390 130H438" class="e" marker-end="url(#a1)"/>
+<polygon points="440,130 520,72 600,130 520,188" class="dec"/>
+<text x="520" y="126" class="t mid">Key press</text><text x="520" y="145" class="t mid">or click?</text>
+<path d="M500 86C470 34 570 34 540 84" class="e" marker-end="url(#a1)"/>
+<text x="520" y="34" class="el mid">No: keeps waiting</text>
+<path d="M600 130H638" class="e" marker-end="url(#a1)"/><text x="619" y="120" class="el mid">Yes</text>
+<rect x="640" y="40" width="230" height="182" class="n"/>
+<text x="755" y="68" class="t mid">Main menu</text>
+<text x="755" y="94" class="s mid">Start practice test</text>
+<text x="755" y="114" class="s mid">Flashcards</text>
+<text x="755" y="134" class="s mid">Retry missed</text>
+<text x="755" y="154" class="s mid">Your progress</text>
+<text x="755" y="174" class="s mid">Settings</text>
+<text x="755" y="194" class="s mid">Quit (desktop only)</text>
+<path d="M870 130H900M900 66V194" class="e"/>
+<path d="M900 66H928" class="e" marker-end="url(#a1)"/><path d="M900 130H928" class="e" marker-end="url(#a1)"/><path d="M900 194H928" class="e" marker-end="url(#a1)"/>
+<rect x="930" y="38" width="380" height="56" class="n"/>
+<text x="948" y="61" class="t">Study screens</text>
+<text x="948" y="81" class="s">test, results, review, flashcards, retry, progress</text>
+<rect x="930" y="104" width="380" height="52" class="dlg g"/><rect x="935" y="109" width="370" height="42" class="dlg g"/>
+<text x="948" y="129" class="t">Settings dialog</text><text x="1080" y="129" class="s">volumes, saved on this device</text>
+<rect x="930" y="170" width="380" height="48" rx="24" class="n term"/>
+<text x="950" y="199" class="t">Exit app</text>
+<path d="M1310 66H1322V244H755V224" class="ret" marker-end="url(#r1)"/>
+<text x="1040" y="238" class="el mid">Esc or Back returns to the main menu</text>
+
+<path d="M20 268H1310" stroke="#3a2b63" stroke-width="1"/>
+
+<text x="20" y="300" class="band">Breach Run app</text>
+<rect x="20" y="362" width="120" height="56" rx="28" class="n term"/>
+<text x="80" y="395" class="t mid">App launch</text>
+<path d="M140 390H188" class="e" marker-end="url(#a1)"/>
+<rect x="190" y="330" width="200" height="120" class="n g"/>
+<text x="290" y="358" class="t mid">Loading screen</text>
+<text x="290" y="382" class="s mid">Boot log, audio, fonts</text>
+<text x="290" y="402" class="s mid">177 rooms, saves</text>
+<text x="290" y="422" class="s mid">Title: press any key</text>
+<path d="M390 390H438" class="e" marker-end="url(#a1)"/>
+<polygon points="440,390 520,332 600,390 520,448" class="dec"/>
+<text x="520" y="386" class="t mid">Key press</text><text x="520" y="405" class="t mid">or click?</text>
+<path d="M500 346C470 294 570 294 540 344" class="e" marker-end="url(#a1)"/>
+<text x="520" y="294" class="el mid">No: keeps waiting</text>
+<path d="M600 390H638" class="e" marker-end="url(#a1)"/><text x="619" y="380" class="el mid">Yes</text>
+<rect x="640" y="300" width="230" height="182" class="n p"/>
+<text x="755" y="328" class="t mid">Breach Run home</text>
+<text x="755" y="354" class="s mid">Level, XP, skills</text>
+<text x="755" y="374" class="s mid">Language, difficulty</text>
+<text x="755" y="394" class="s mid">Start run</text>
+<text x="755" y="414" class="s mid">How it works</text>
+<text x="755" y="434" class="s mid">Settings</text>
+<text x="755" y="454" class="s mid">Quit (desktop only)</text>
+<path d="M870 390H900M900 316V484" class="e"/>
+<path d="M900 316H928" class="e" marker-end="url(#a1)"/><path d="M900 372H928" class="e" marker-end="url(#a1)"/><path d="M900 428H928" class="e" marker-end="url(#a1)"/><path d="M900 484H928" class="e" marker-end="url(#a1)"/>
+<rect x="930" y="293" width="380" height="46" class="n p"/>
+<text x="948" y="321" class="t">Run</text><text x="990" y="321" class="s">floors, rooms, merchant, boss (loop shown below)</text>
+<rect x="930" y="350" width="380" height="44" class="dlg"/><rect x="935" y="355" width="370" height="34" class="dlg"/>
+<text x="948" y="377" class="t">How it works</text><text x="1060" y="377" class="s">rules, lives, items</text>
+<rect x="930" y="406" width="380" height="44" class="dlg g"/><rect x="935" y="411" width="370" height="34" class="dlg g"/>
+<text x="948" y="433" class="t">Settings dialog</text><text x="1080" y="433" class="s">same dialog as Security+</text>
+<rect x="930" y="462" width="380" height="44" rx="22" class="n term"/>
+<text x="950" y="489" class="t">Exit app</text>
+<path d="M1310 316H1322V528H755V484" class="ret" marker-end="url(#r1)"/>
+<text x="1040" y="546" class="el mid">Esc abandons a run (asks first, still saved) and returns home</text>
+</svg>
+</div>
+<figcaption>The key press on the loading screen does two jobs: it starts the app and unlocks audio, because browsers block music until the player interacts. Each home screen is the bottom of its app: there is nothing behind it, so Esc does nothing there and Quit closes the window.</figcaption>
+</figure>
+
+<h2 id="code">Code architecture</h2>
+<p>How the three repos fit together, top to bottom. Green parts live in <b>skill-forge-ui</b>; the rest live in the app that uses them.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 640" role="img" aria-label="Code architecture: each app's main.dart runs ForgeApp from forge_ui, which shows the shared LoadingScreen, which opens Security+ screens or Breach Run screens. Each app's screens use its own engine, and both are built from forge_ui widgets and services, which rely on Flutter packages and assets.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a99fca"/></marker></defs>
+
+<text x="20" y="70" class="band">Entry</text>
+<text x="20" y="180" class="band">Shell</text>
+<text x="20" y="290" class="band">App code</text>
+<text x="20" y="390" class="band">Widgets</text>
+<text x="20" y="500" class="band">Services</text>
+<text x="20" y="596" class="band">Packages</text><text x="20" y="614" class="band">+ assets</text>
+
+<rect x="160" y="40" width="190" height="52" class="n"/>
+<text x="255" y="63" class="t mid">main.dart</text><text x="255" y="82" class="s mid">Security+: fills ForgeBrand</text>
+<rect x="990" y="40" width="190" height="52" class="n p"/>
+<text x="1085" y="63" class="t mid">main.dart</text><text x="1085" y="82" class="s mid">Breach Run: fills ForgeBrand</text>
+
+<path d="M255 92V175H418" class="e" marker-end="url(#a2)"/><text x="335" y="167" class="el mid">runApp</text>
+<path d="M1085 92V116H520V138" class="e" marker-end="url(#a2)"/><text x="800" y="110" class="el mid">runApp</text>
+
+<rect x="420" y="140" width="200" height="70" class="n g"/>
+<text x="520" y="169" class="t mid">ForgeApp</text><text x="520" y="190" class="s mid">theme scope, mouse, home</text>
+<path d="M620 175H658" class="e" marker-end="url(#a2)"/><text x="639" y="167" class="el mid">home</text>
+<rect x="660" y="140" width="220" height="70" class="n g"/>
+<text x="770" y="169" class="t mid">LoadingScreen</text><text x="770" y="190" class="s mid">runs the app's loaders, then next</text>
+
+<path d="M770 210V230H275V248M770 230H1085V248" class="e"/>
+<path d="M275 236V248" class="e" marker-end="url(#a2)"/><path d="M1085 236V248" class="e" marker-end="url(#a2)"/>
+<text x="520" y="224" class="el mid">next: main menu</text><text x="960" y="224" class="el mid">next: Breach home</text>
+
+<rect x="160" y="250" width="230" height="70" class="n"/>
+<text x="275" y="279" class="t mid">Security+ screens</text><text x="275" y="300" class="s mid">menu, setup, test, results…</text>
+<path d="M390 285H418" class="e" marker-end="url(#a2)"/>
+<rect x="420" y="250" width="200" height="70" class="n"/>
+<text x="520" y="279" class="t mid">Quiz engine</text><text x="520" y="300" class="s mid">bank, scoring, progress</text>
+
+<rect x="770" y="250" width="200" height="70" class="n p"/>
+<text x="870" y="279" class="t mid">Breach engine</text><text x="870" y="300" class="s mid">rooms, run, code runner</text>
+<path d="M990 285H972" class="e" marker-end="url(#a2)"/>
+<rect x="990" y="250" width="190" height="70" class="n p"/>
+<text x="1085" y="279" class="t mid">Breach screens</text><text x="1085" y="300" class="s mid">home, run, rooms, CodeBlock</text>
+
+<path d="M275 320V348M1085 320V340H254V348" class="e"/>
+<path d="M254 340V358M462 340V358M670 340V358M878 340V358M1086 340V358" class="e"/>
+<path d="M275 340H1085" class="e"/>
+<text x="1094" y="336" class="el">screens are built from</text>
+
+<rect x="160" y="360" width="188" height="70" class="n g"/>
+<text x="254" y="389" class="t mid">ThemedBackground</text><text x="254" y="410" class="s mid">the forest scene</text>
+<rect x="368" y="360" width="188" height="70" class="n g"/>
+<text x="462" y="389" class="t mid">GlitchText</text><text x="462" y="410" class="s mid">floating title</text>
+<rect x="576" y="360" width="188" height="70" class="n g"/>
+<text x="670" y="389" class="t mid">GameButton</text><text x="670" y="410" class="s mid">hover and click sounds</text>
+<rect x="784" y="360" width="188" height="70" class="n g"/>
+<text x="878" y="389" class="t mid">quiz_ui panels</text><text x="878" y="410" class="s mid">answer tiles, bars, dialogs</text>
+<rect x="992" y="360" width="188" height="70" class="n g"/>
+<text x="1086" y="389" class="t mid">Settings dialog</text><text x="1086" y="410" class="s mid">volumes</text>
+
+<path d="M670 430V450H265V468" class="e" marker-end="url(#a2)"/><text x="470" y="446" class="el mid">plays sounds</text>
+<path d="M878 430V468" class="e" marker-end="url(#a2)"/>
+
+<rect x="160" y="470" width="210" height="64" class="n g"/>
+<text x="265" y="497" class="t mid">AudioService</text><text x="265" y="518" class="s mid">forest music, sounds, volumes</text>
+<rect x="390" y="470" width="190" height="64" class="n g"/>
+<text x="485" y="497" class="t mid">ThemeController</text><text x="485" y="518" class="s mid">Forest only, saved</text>
+<rect x="600" y="470" width="160" height="64" class="n g"/>
+<text x="680" y="497" class="t mid">Parallax</text><text x="680" y="518" class="s mid">pointer position</text>
+<rect x="780" y="470" width="196" height="64" class="n g"/>
+<text x="878" y="497" class="t mid">Stat, letter()</text><text x="878" y="518" class="s mid">shared scoring helpers</text>
+<rect x="996" y="470" width="184" height="64" class="n g"/>
+<text x="1088" y="497" class="t mid">quitGame</text><text x="1088" y="518" class="s mid">closes the window</text>
+
+<path d="M265 534V566M485 534V550H430V566" class="e"/>
+<path d="M265 556V566" class="e" marker-end="url(#a2)"/><path d="M430 556V566" class="e" marker-end="url(#a2)"/>
+
+<rect x="160" y="568" width="160" height="60" class="n"/>
+<text x="240" y="594" class="t mid">audioplayers</text><text x="240" y="614" class="s mid">plays audio</text>
+<rect x="340" y="568" width="180" height="60" class="n"/>
+<text x="430" y="594" class="t mid">shared_preferences</text><text x="430" y="614" class="s mid">settings, progress</text>
+<rect x="540" y="568" width="160" height="60" class="n"/>
+<text x="620" y="594" class="t mid">google_fonts</text><text x="620" y="614" class="s mid">incl. JetBrains Mono</text>
+<rect x="720" y="568" width="140" height="60" class="n"/>
+<text x="790" y="594" class="t mid">flutter_animate</text><text x="790" y="614" class="s mid">fades, slides</text>
+<rect x="880" y="568" width="300" height="60" class="n"/>
+<text x="1030" y="594" class="t mid">assets</text><text x="1030" y="614" class="s mid">audio (ui) · 552 questions · 177 rooms</text>
+</svg>
+</div>
+<figcaption>forge_ui knows nothing about questions or rooms: each app hands the loading screen its own loaders and its own home screen. The two engines never touch each other, and each app saves under its own keys. The code runner compiles and runs typed code on desktop only (Python, and C++ through g++ or Visual Studio). Because the apps depend on forge_ui by folder path, a change there reaches both apps on their next build.</figcaption>
+</figure>
+
+<h2 id="loop">Quiz loop</h2>
+<p>The Security+ study flow. Each step is its own screen in <b>lib/screens/quiz</b> of skill-forge-security-plus.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 240" role="img" aria-label="Quiz loop: Start leads to Practice test, Results, Review missed, Flashcards and Retry missed; retry scores again into Results; Results can start a new test.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a99fca"/></marker>
+<marker id="r3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff52b9"/></marker></defs>
+<rect x="20" y="85" width="160" height="70" class="n"/><text x="100" y="114" class="t mid">Start</text><text x="100" y="136" class="s mid">length, domains, timer</text>
+<rect x="220" y="85" width="160" height="70" class="n"/><text x="300" y="114" class="t mid">Practice test</text><text x="300" y="136" class="s mid">no feedback, flags</text>
+<rect x="420" y="85" width="160" height="70" class="n"/><text x="500" y="114" class="t mid">Results</text><text x="500" y="136" class="s mid">scaled score, 750 pass</text>
+<rect x="620" y="85" width="160" height="70" class="n"/><text x="700" y="114" class="t mid">Review missed</text><text x="700" y="136" class="s mid">why, keywords</text>
+<rect x="820" y="85" width="160" height="70" class="n"/><text x="900" y="114" class="t mid">Flashcards</text><text x="900" y="136" class="s mid">missed only</text>
+<rect x="1020" y="85" width="160" height="70" class="n"/><text x="1100" y="114" class="t mid">Retry missed</text><text x="1100" y="136" class="s mid">shuffled again</text>
+<path d="M180 120H218" class="e" marker-end="url(#a3)"/>
+<path d="M380 120H418" class="e" marker-end="url(#a3)"/><path d="M580 120H618" class="e" marker-end="url(#a3)"/><path d="M780 120H818" class="e" marker-end="url(#a3)"/><path d="M980 120H1018" class="e" marker-end="url(#a3)"/>
+<path d="M1100 155V205H500V157" class="ret" marker-end="url(#r3)"/><text x="800" y="225" class="el mid">scored again, right answers leave the missed list</text>
+<path d="M500 85V40H100V83" class="ret" marker-end="url(#r3)"/><text x="300" y="32" class="el mid">New test</text>
+</svg>
+</div>
+<figcaption>Questions answered correctly never come back as flashcards. Each retry shrinks the missed list until it is empty. Some questions have more than one right answer or up to 6 choices; the test screen tightens its layout for those. Scores, missed questions and per-objective totals are saved on the device, and Your progress shows them over time.</figcaption>
+</figure>
+
+<h2 id="run">Breach Run loop</h2>
+<p>One run, from the Breach Run home to the summary. Each step is a phase of <b>run_screen.dart</b>; the rules live in <b>lib/breach/run_state.dart</b> of skill-forge-breach-run. On screen, lives are hearts, credits are gems and the merchant is the Travelling Trader.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1240 470" role="img" aria-label="Breach Run loop: Breach home leads to Floor intro, Room, and Result. If no lives are left the run ends in the summary. Otherwise the merchant opens; if the floor is not done, the next room starts; if it is, the next floor intro starts, or the boss after floor 3. Beating the boss also ends in the summary.">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a99fca"/></marker>
+<marker id="r4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff52b9"/></marker></defs>
+
+<rect x="20" y="50" width="170" height="80" rx="16" class="n term"/>
+<text x="105" y="80" class="t mid">Breach home</text><text x="105" y="102" class="s mid">language, difficulty</text><text x="105" y="119" class="s mid">lives 5 / 3 / 2</text>
+<path d="M190 90H218" class="e" marker-end="url(#a4)"/>
+<rect x="220" y="55" width="170" height="70" class="n"/>
+<text x="305" y="84" class="t mid">Floor intro</text><text x="305" y="106" class="s mid">3, 4, then 5 rooms</text>
+<path d="M390 90H428" class="e" marker-end="url(#a4)"/>
+<rect x="430" y="50" width="190" height="80" class="n"/>
+<text x="525" y="78" class="t mid">Room</text><text x="525" y="100" class="s mid">code: clarify, code, Big-O</text><text x="525" y="118" class="s mid">or one quick question</text>
+<path d="M620 90H648" class="e" marker-end="url(#a4)"/>
+<rect x="650" y="50" width="190" height="80" class="n"/>
+<text x="745" y="78" class="t mid">Result</text><text x="745" y="100" class="s mid">cleared: +gems, streak</text><text x="745" y="118" class="s mid">missed: −1 heart, see why</text>
+<path d="M840 90H868" class="e" marker-end="url(#a4)"/>
+<polygon points="870,90 940,40 1010,90 940,140" class="dec"/>
+<text x="940" y="86" class="t mid">Hearts</text><text x="940" y="104" class="t mid">left?</text>
+<path d="M1010 90H1048" class="e" marker-end="url(#a4)"/><text x="1029" y="80" class="el mid">Yes</text>
+<rect x="1050" y="55" width="170" height="70" class="n"/>
+<text x="1135" y="84" class="t mid">Travelling Trader</text><text x="1135" y="106" class="s mid">spend gems on items</text>
+
+<path d="M940 140V216" class="e" marker-end="url(#a4)"/><text x="952" y="182" class="el">No</text>
+<rect x="860" y="218" width="160" height="60" rx="30" class="n term"/>
+<text x="940" y="244" class="t mid">Run summary</text><text x="940" y="264" class="s mid">XP, misses to review</text>
+
+<path d="M1135 125V198" class="e" marker-end="url(#a4)"/>
+<polygon points="1065,250 1135,200 1205,250 1135,300" class="dec"/>
+<text x="1135" y="246" class="t mid">Floor</text><text x="1135" y="264" class="t mid">done?</text>
+<path d="M1135 300V360H525V132" class="ret" marker-end="url(#r4)"/><text x="830" y="352" class="el mid">No: next room</text>
+<path d="M1205 250H1228V420H305V127" class="ret" marker-end="url(#r4)"/><text x="760" y="412" class="el mid">Yes: next floor, or the boss after floor 3</text>
+
+<rect x="20" y="200" width="250" height="120" class="dlg"/>
+<text x="38" y="228" class="t">Boss</text>
+<text x="38" y="252" class="s">3 or 4 stages back to back</text>
+<text x="38" y="272" class="s">no trader between stages</text>
+<text x="38" y="292" class="s">each missed stage costs a heart</text>
+<text x="38" y="312" class="el">beat it: summary, run won</text>
+</svg>
+</div>
+<figcaption>Gems come from each cleared room, times the streak (×1.5 at 3 in a row, ×2 at 5), plus bonuses for good clarify answers, the right Big-O and passing first try. Prices rise 25% a floor. Easy gives 5 hearts, cheaper prices and never draws the hardest code rooms; Hard gives 2 hearts, 2 submits and more code rooms. Esc abandons a run at any time and still saves it.</figcaption>
+</figure>
+
+<h2 id="items">Merchant items</h2>
+<p>What gems buy, from cheapest to most expensive (Normal prices on floor 1).</p>
+<div class="bars" id="bars"></div>
+</main>
+<script>
+{
+const items=[['Nudge','one-line hint',15],['Reveal a test','shows a hidden test case',20],['50/50','removes half the wrong choices',25],['Extra submit','one more code submit',30],['Pseudocode','the steps, no code',40],['Half the code','first half of the solution',80],['Extra life','+1 heart right away',100],['Skip room','pass with no reward, no damage',150]];
+document.getElementById('bars').innerHTML=items.map(([n,d,c])=>`<div class="bar"><b>${n}</b><span>${d}</span><i style="--w:${c/150*100}%"></i><em>${c}</em></div>`).join('');
+}
+</script>
+</body>
+</html>
