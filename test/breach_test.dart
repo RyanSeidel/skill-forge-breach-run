@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:secplus_game/breach/code_runner.dart';
-import 'package:secplus_game/breach/room.dart';
-import 'package:secplus_game/breach/run_state.dart';
+import 'package:breach_run/breach/code_runner.dart';
+import 'package:breach_run/breach/room.dart';
+import 'package:breach_run/breach/run_state.dart';
 
 List<Room> loadRooms() => [
       for (final f in Directory('assets/breach').listSync().whereType<File>().where((f) => f.path.endsWith('.json')))

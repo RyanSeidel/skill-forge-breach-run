@@ -1,5 +1,5 @@
-name: secplus_game
-description: "Skill Forge: cert, coding and interview practice game."
+name: breach_run
+description: "Skill Forge: Breach Run, an interview-prep roguelike."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
+  # Shared themes, widgets and audio for the Skill Forge games.
+  forge_ui:
+    path: ../skill-forge-ui
   google_fonts: ^9.0.0
   material_ui: ^1.1.0
   shared_preferences: ^2.5.6
@@ -23,6 +26,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/audio/
-    - assets/data/
     - assets/breach/

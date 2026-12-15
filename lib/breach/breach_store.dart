@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../quiz/scoring.dart' show Stat;
+import 'package:forge_ui/forge_ui.dart' show Stat;
 import 'run_state.dart';
 
 class RunRecord {

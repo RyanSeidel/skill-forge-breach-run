@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,12 +10,7 @@ import '../../breach/flavor.dart';
 import '../../breach/room.dart';
 import '../../breach/room_bank.dart';
 import '../../breach/run_state.dart';
-import '../../services/audio_service.dart';
-import '../../themes/game_theme.dart';
-import '../../widgets/game_button.dart';
-import '../../widgets/glitch_text.dart';
-import '../../widgets/quiz_ui.dart';
-import '../../widgets/transitions.dart';
+import 'package:forge_ui/forge_ui.dart';
 import 'run_screen.dart';
 
 /// Breach Run home: stats, language, difficulty, start.
@@ -54,9 +50,10 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
 
   bool _hasContent(String lang) => RoomBank.instance.all.any((r) => r.type == RoomType.code && r.fits(lang));
 
-  void _back() {
-    AudioService.instance.playSfx(Sfx.back);
-    Navigator.of(context).pop();
+  // This is the game's first screen, so there's nothing to go back to.
+  Future<void> _settings() async {
+    await showSettingsDialog(context);
+    if (mounted) setState(() {}); // a new theme changes the run's flavor text
   }
 
   Future<void> _start() async {
@@ -94,8 +91,8 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
     final canCode = runnable?.contains(_lang) ?? false;
 
     return GameScreen(
-      onBack: _back,
-      hint: 'ENTER  START RUN    ESC  BACK',
+      onBack: () {},
+      hint: 'ENTER  START RUN',
       onKey: (e) {
         if (e is KeyDownEvent && (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter)) {
           _start();
@@ -163,10 +160,17 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
         ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.05),
         const SizedBox(height: 22),
         ButtonRow(children: [
-          GameButton(label: 'BACK', icon: Icons.arrow_back_rounded, width: 200, sound: Sfx.back, onPressed: _back),
+          GameButton(label: 'SETTINGS', icon: Icons.tune_rounded, width: 220, onPressed: _settings),
           GameButton(label: 'HOW IT WORKS', icon: Icons.help_outline_rounded, width: 270, onPressed: _howTo),
           GameButton(label: 'START RUN', icon: Icons.bolt_rounded, width: 280, selected: true, sound: Sfx.start, onPressed: _start),
         ]),
+        if (!kIsWeb) ...[
+          const SizedBox(height: 14),
+          Center(
+            child: GameButton(
+                label: 'QUIT', icon: Icons.power_settings_new_rounded, width: 200, color: t.secondary, onPressed: quitGame),
+          ),
+        ],
       ]),
     );
   }

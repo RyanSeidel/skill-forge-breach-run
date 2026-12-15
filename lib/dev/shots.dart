@@ -5,15 +5,10 @@ import '../breach/code_runner.dart';
 import '../breach/room.dart';
 import '../breach/room_bank.dart';
 import '../breach/run_state.dart';
-import '../quiz/question_bank.dart';
-import '../quiz/scoring.dart';
 import '../screens/breach/breach_home_screen.dart';
 import '../screens/breach/code_room.dart';
 import '../screens/breach/run_screen.dart';
-import '../screens/hub_screen.dart';
-import '../screens/main_menu_screen.dart';
-import '../screens/quiz/test_screen.dart';
-import '../themes/themes.dart';
+import 'package:forge_ui/forge_ui.dart';
 import '../widgets/code_block.dart';
 
 /// Screenshot mode, only in builds made with --dart-define=SHOTS=true.
@@ -23,7 +18,6 @@ const shotsEnabled = bool.fromEnvironment('SHOTS');
 Future<Widget> buildShot() async {
   final q = Uri.base.queryParameters;
   ThemeController.current.value = GameThemes.byId(q['theme'] ?? 'neon');
-  await QuestionBank.instance.load();
   await RoomBank.instance.load();
   await GoogleFonts.pendingFonts([
     for (final t in GameThemes.all) ...t.fonts,
@@ -54,19 +48,6 @@ Future<Widget> buildShot() async {
   }
 
   switch (q['shot']) {
-    case 'hub':
-      return const HubScreen();
-    case 'security':
-      return const MainMenuScreen();
-    case 'quiz':
-      // ?shot=quiz&q=p1-096 opens a test on that question (default: the longest one).
-      final all = QuestionBank.instance.all;
-      final first = q['q'] != null
-          ? all.firstWhere((x) => x.id == q['q'])
-          : all.reduce((a, b) => b.question.length > a.question.length ? b : a);
-      return TestScreen(
-        session: TestSession(questions: [first, ...all.where((x) => x != first).take(9)], mode: TestMode.practice),
-      );
     case 'breach':
       return const BreachHomeScreen(demoLanguages: {'python', 'cpp'});
     case 'intro':
@@ -132,6 +113,6 @@ Future<Widget> buildShot() async {
       }
       return RunScreen(run: run, phase: RunPhase.summary);
     default:
-      return const HubScreen();
+      return const BreachHomeScreen(demoLanguages: {'python', 'cpp'});
   }
 }

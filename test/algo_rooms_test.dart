@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:secplus_game/breach/code_runner.dart';
-import 'package:secplus_game/breach/room.dart';
+import 'package:breach_run/breach/code_runner.dart';
+import 'package:breach_run/breach/room.dart';
 
 void main() {
   final rooms = [

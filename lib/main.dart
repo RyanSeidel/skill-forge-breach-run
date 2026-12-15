@@ -1,40 +1,34 @@
+import 'package:forge_ui/forge_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_info.dart';
+import 'breach/breach_store.dart';
+import 'breach/room_bank.dart';
 import 'dev/shots.dart';
-import 'screens/loading_screen.dart';
-import 'themes/game_theme.dart';
-import 'themes/themes.dart';
-import 'widgets/parallax.dart';
+import 'screens/breach/breach_home_screen.dart';
+import 'widgets/code_block.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ForgeBrand.title = AppInfo.title;
+  ForgeBrand.subtitle = AppInfo.subtitle;
+  ForgeBrand.version = AppInfo.version;
   await ThemeController.load(); // restore the player's saved theme
-  if (shotsEnabled) {
-    runApp(SkillForgeApp(home: await buildShot()));
-    return;
-  }
-  runApp(const SkillForgeApp());
-}
-
-class SkillForgeApp extends StatelessWidget {
-  const SkillForgeApp({super.key, this.home = const LoadingScreen()});
-
-  final Widget home;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<GameTheme>(
-      valueListenable: ThemeController.current,
-      builder: (context, theme, _) => MaterialApp(
-        title: 'Skill Forge',
-        debugShowCheckedModeBanner: false,
-        theme: theme.materialTheme(),
-        builder: (context, child) => GameThemeScope(
-          notifier: ThemeController.current,
-          child: PointerTracker(child: child!),
-        ),
-        home: home,
-      ),
-    );
-  }
+  runApp(ForgeApp(
+    title: 'Skill Forge: Breach Run',
+    home: shotsEnabled
+        ? await buildShot()
+        : LoadingScreen(
+            loadContent: RoomBank.instance.load,
+            loadSaves: BreachStore.instance.load,
+            next: () => const BreachHomeScreen(),
+            extraFonts: [CodeBlock.style(14, Colors.white)],
+            // The themes' own line 4 talks about exam objectives.
+            contentLines: const {
+              'neon': 'INDEXING BREACH ROOMS',
+              'terminal': 'SCANNING TARGET ROOMS',
+              'forest': 'Mapping the dungeon',
+            },
+          ),
+  ));
 }

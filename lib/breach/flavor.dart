@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../themes/game_theme.dart';
+import 'package:forge_ui/forge_ui.dart';
 
 /// Names and icons that change with the theme (plan section 10).
 class RunFlavor {

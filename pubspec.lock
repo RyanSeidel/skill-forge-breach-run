@@ -205,6 +205,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  forge_ui:
+    dependency: "direct main"
+    description:
+      path: "../skill-forge-ui"
+      relative: true
+    source: path
+    version: "0.1.0"
   google_fonts:
     dependency: "direct main"
     description:

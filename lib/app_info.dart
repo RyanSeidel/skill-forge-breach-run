@@ -1,6 +1,6 @@
-/// Game name and version, shown on the loading screen and menu.
+/// Game name and version, shown on the loading screen.
 class AppInfo {
-  static const title = 'SKILL FORGE';
-  static const subtitle = 'CERTS · CODE · INTERVIEWS';
-  static const version = 'v0.3.0';
+  static const title = 'BREACH RUN';
+  static const subtitle = 'CODE · DESIGN · INTERVIEWS';
+  static const version = 'v0.4.0';
 }

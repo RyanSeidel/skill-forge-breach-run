@@ -1,8 +1,7 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../services/audio_service.dart';
-import '../themes/game_theme.dart';
+import 'package:forge_ui/forge_ui.dart';
 
 /// Monospace code with line numbers. Lines can be clickable (spot the bug)
 /// and coloured: [picked] in the theme colour, [good] green, [bad] red.
