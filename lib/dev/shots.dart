@@ -49,7 +49,7 @@ Future<Widget> buildShot() async {
 
   switch (q['shot']) {
     case 'breach':
-      return const BreachHomeScreen(demoLanguages: {'python', 'cpp'});
+      return BreachHomeScreen(demoLanguages: const {'python', 'cpp'}, demoPicks: q['picks']?.split(',').toSet());
     case 'intro':
       return RunScreen(run: demo(['ai-dupes', 'code-two-sum', 'sql-having']));
     case 'choice':

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'problem_filter.dart';
 import 'room.dart';
 
 enum Difficulty {
@@ -55,9 +56,13 @@ class RoomResult {
 }
 
 class RunConfig {
-  const RunConfig({required this.language, required this.difficulty, required this.codeLanguages});
+  const RunConfig({required this.language, required this.difficulty, required this.codeLanguages, this.problems});
   final String language;
   final Difficulty difficulty;
+
+  /// Problem kinds picked on the setup screen (ids from [problemKinds]);
+  /// null means Random (every kind).
+  final Set<String>? problems;
 
   /// Languages that can actually run here; code rooms need [language] in it.
   final Set<String> codeLanguages;
@@ -93,6 +98,9 @@ class RunState {
   int earned = 0; // total Credits earned this run (becomes XP)
   int streak = 0;
   final Map<Item, int> inventory = {};
+
+  /// Related kinds added because too few rooms matched the picks.
+  List<ProblemKind> filled = const [];
   final List<RoomResult> results = [];
   List<Item> stock = const [];
 
@@ -216,18 +224,31 @@ class RunState {
       ? 'BOSS  ·  STAGE ${bossStage + 1} / ${boss.stages.length}'
       : 'FLOOR ${floor + 1} / ${floors.length}  ·  ROOM ${room + 1} / ${floors[floor].length}';
 
+  /// Rooms (not bosses) a run in [config] could use: they fit the language,
+  /// and code rooms only when the code can run here.
+  static List<Room> usable(RunConfig config, List<Room> bank) => [
+        for (final x in bank)
+          if (x.type != RoomType.boss && x.fits(config.language) && (x.type != RoomType.code || config.codeRooms)) x,
+      ];
+
+  /// Which rooms a run in [config] draws from.
+  static ProblemPlan plan(RunConfig config, List<Room> bank) =>
+      planProblems(config.problems, usable(config, bank), need: floorSizes.fold(0, (a, b) => a + b));
+
   /// Builds a run from the room bank (plan section 3–4).
   static RunState generate(RunConfig config, List<Room> bank, {Random? rng}) {
     final r = rng ?? Random();
     final lang = config.language;
-    final codePool = [
-      for (final x in bank)
-        if (x.type == RoomType.code && x.fits(lang) && config.codeRooms) x,
-    ]..shuffle(r);
-    final otherPool = [
-      for (final x in bank)
-        if (x.type != RoomType.code && x.type != RoomType.boss && x.fits(lang)) x,
-    ]..shuffle(r);
+    final plan = RunState.plan(config, bank);
+    final rooms = [for (final x in usable(config, bank)) if (plan.allows(x)) x];
+    final codePool = [for (final x in rooms) if (x.type == RoomType.code) x]..shuffle(r);
+    final otherPool = [for (final x in rooms) if (x.type != RoomType.code) x]..shuffle(r);
+    // Only code picked: every room is code. No code picked: none is.
+    final codeShare = codePool.isEmpty
+        ? 0.0
+        : otherPool.isEmpty
+            ? 1.0
+            : config.difficulty.codeShare;
     final used = <String>{};
 
     Room? take(List<Room> pool, bool Function(Room) want) {
@@ -246,7 +267,7 @@ class RunState {
       final rooms = <Room>[];
       for (var i = 0; i < size; i++) {
         Room? next;
-        if (r.nextDouble() < config.difficulty.codeShare) {
+        if (r.nextDouble() < codeShare) {
           bool level(Room x) => switch (f) {
                 0 => x.difficulty <= (config.difficulty == Difficulty.hard ? 2 : 1),
                 1 => x.difficulty <= 2,
@@ -257,7 +278,8 @@ class RunState {
         }
         next ??= take(otherPool, (x) => (prevQuick ? !x.type.isQuick : true) && x.difficulty <= f + 1) ??
             take(otherPool, (x) => x.difficulty <= f + 1) ??
-            take(otherPool, (_) => true);
+            take(otherPool, (_) => true) ??
+            take(codePool, (_) => true);
         if (next == null) break;
         prevQuick = next.type.isQuick || next.type == RoomType.code;
         rooms.add(next);
@@ -269,14 +291,22 @@ class RunState {
       for (final x in bank)
         if (x.type == RoomType.boss && x.fits(lang) && (!x.hasCode || config.codeRooms)) x,
     ]..shuffle(r);
-    // Hard runs with code prefer the Mock Interview as the final boss.
+    // The boss whose stages best match the picks: a stage of a picked kind
+    // counts 1, one from the same group (Coding, Interview, Quick fire) 0.5.
+    // On Hard, with code, the Mock Interview wins ties.
+    final groups = {for (final id in plan.allowed ?? const <String>{}) problemKind(id)!.group};
+    double stageFit(Room s) => plan.allows(s) ? 1 : (groups.contains(kindOf(s)?.group) ? 0.5 : 0);
+    double fit(Room b) => b.stages.fold(0.0, (a, s) => a + stageFit(s)) / max(1, b.stages.length);
     bosses.sort((a, b) {
-      if (config.difficulty != Difficulty.hard) return 0;
+      final c = fit(b).compareTo(fit(a));
+      if (c != 0 || config.difficulty != Difficulty.hard) return c;
       return (b.hasCode ? 1 : 0) - (a.hasCode ? 1 : 0);
     });
     if (floors.isEmpty || bosses.isEmpty) {
       throw StateError('Not enough rooms for a run.');
     }
-    return RunState._(config, floors, bosses.first, r)..restock();
+    return RunState._(config, floors, bosses.first, r)
+      ..filled = plan.added
+      ..restock();
   }
 }

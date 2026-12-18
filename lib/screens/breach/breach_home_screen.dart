@@ -7,18 +7,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../breach/breach_store.dart';
 import '../../breach/code_runner.dart';
 import '../../breach/flavor.dart';
+import '../../breach/problem_filter.dart';
 import '../../breach/room.dart';
 import '../../breach/room_bank.dart';
 import '../../breach/run_state.dart';
 import 'package:forge_ui/forge_ui.dart';
 import 'run_screen.dart';
 
-/// Breach Run home: stats, language, difficulty, start.
+/// Breach Run home: stats, language, difficulty, problem kinds, start.
 class BreachHomeScreen extends StatefulWidget {
-  const BreachHomeScreen({super.key, this.demoLanguages});
+  const BreachHomeScreen({super.key, this.demoLanguages, this.demoPicks});
 
   /// Screenshot mode: pretend these languages can run.
   final Set<String>? demoLanguages;
+
+  /// Screenshot mode: start with these problem kinds picked.
+  final Set<String>? demoPicks;
 
   @override
   State<BreachHomeScreen> createState() => _BreachHomeScreenState();
@@ -30,10 +34,14 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
   Difficulty _diff = Difficulty.normal;
   Set<String>? _runnable;
 
+  /// Picked problem kinds; null is Random (every kind).
+  Set<String>? _picked;
+
   @override
   void initState() {
     super.initState();
     _runnable = widget.demoLanguages;
+    _picked = widget.demoPicks;
     if (_runnable == null) {
       CodeRunner.available().then((v) {
         if (mounted) setState(() => _runnable = v);
@@ -44,6 +52,7 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
       setState(() {
         _lang = p.getString('breach.lang') ?? _lang;
         _diff = Difficulty.values.asNameMap()[p.getString('breach.diff')] ?? _diff;
+        _picked = decodePicks(p.getStringList('breach.problems')) ?? _picked;
       });
     }).catchError((_) {});
   }
@@ -61,12 +70,105 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
     SharedPreferences.getInstance().then((p) {
       p.setString('breach.lang', _lang);
       p.setString('breach.diff', _diff.name);
+      final picks = encodePicks(_picked);
+      picks == null ? p.remove('breach.problems') : p.setStringList('breach.problems', picks);
     }).catchError((_) {});
-    final config = RunConfig(language: _lang, difficulty: _diff, codeLanguages: _runnable ?? const {});
+    final config = _config;
     final run = RunState.generate(config, RoomBank.instance.all);
+    if (run.filled.isNotEmpty) {
+      final plan = RunState.plan(config, RoomBank.instance.all);
+      await showGameDialog<bool>(
+        context,
+        title: 'RELATED PROBLEMS ADDED',
+        message: 'Only ${plan.matched} ${plan.matched == 1 ? 'room matches' : 'rooms match'} your picks, '
+            'so this run also uses related problems:\n\n${run.filled.map((k) => k.label).join(', ')}',
+        actions: [('START', true, Icons.bolt_rounded)],
+      );
+      if (!mounted) return;
+    }
     AudioService.instance.playSfx(Sfx.start);
     await Navigator.of(context).push(GlitchRoute<void>(RunScreen(run: run)));
     if (mounted) setState(() {});
+  }
+
+  RunConfig get _config =>
+      RunConfig(language: _lang, difficulty: _diff, codeLanguages: _runnable ?? const {}, problems: _picked);
+
+  /// Tapping a kind: from Random it picks only that kind (a drill); else it
+  /// toggles it, and un-picking the last one goes back to Random.
+  void _toggle(String id) => setState(() {
+        final p = _picked;
+        if (p == null) {
+          _picked = {id};
+        } else if (!p.remove(id)) {
+          p.add(id);
+        } else if (p.isEmpty) {
+          _picked = null;
+        }
+      });
+
+  void _toggleGroup(List<ProblemKind> kinds) => setState(() {
+        final ids = [for (final k in kinds) k.id];
+        final p = _picked ?? <String>{};
+        if (_picked != null && ids.every(p.contains)) {
+          p.removeAll(ids);
+        } else {
+          p.addAll(ids);
+        }
+        _picked = p.isEmpty ? null : p;
+      });
+
+  Widget _problems(GameTheme t, bool canCode) {
+    final plan = RunState.plan(_config, RoomBank.instance.all);
+    final picked = _picked;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionLabel('Problems'),
+      OptionChip(label: 'Random (all)', selected: picked == null, onTap: () => setState(() => _picked = null)),
+      for (final g in ProblemGroup.values) ...[
+        const SizedBox(height: 14),
+        Builder(builder: (context) {
+          final kinds = [for (final k in problemKinds) if (k.group == g) k];
+          final off = g == ProblemGroup.coding && !canCode;
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(off ? '${g.label.toUpperCase()}  ·  NEEDS A COMPILER' : g.label.toUpperCase(),
+                style: t.mono(size: 14, color: t.textDim)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              OptionChip(
+                label: 'All',
+                selected: picked != null && kinds.every((k) => picked.contains(k.id)),
+                enabled: !off,
+                onTap: () => _toggleGroup(kinds),
+              ),
+              for (final k in kinds)
+                OptionChip(
+                  label: k.label,
+                  selected: picked?.contains(k.id) ?? false,
+                  enabled: !off,
+                  onTap: () => _toggle(k.id),
+                ),
+            ]),
+          ]);
+        }),
+      ],
+      const SizedBox(height: 14),
+      Row(children: [
+        Icon(plan.added.isEmpty ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+            size: 18, color: plan.added.isEmpty ? t.good : t.warn),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            picked == null
+                ? '${plan.total} rooms in the mix.'
+                : plan.added.isEmpty
+                    ? '${plan.matched} ${plan.matched == 1 ? 'room matches' : 'rooms match'}.'
+                    : '${plan.matched} ${plan.matched == 1 ? 'room matches' : 'rooms match'}. '
+                        'The run adds related problems: ${plan.added.map((k) => k.label).join(', ')}.',
+            style: t.body(size: 15, color: plan.added.isEmpty ? t.good : t.warn),
+          ),
+        ),
+      ]),
+    ]);
   }
 
   void _howTo() {
@@ -77,6 +179,8 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
           'Clear a room to earn currency. Miss one and you lose a life.\n\n'
           'After every room, visit the Merchant: hints, test reveals, half the code, extra lives, or skips.\n\n'
           'Code rooms: clarify the problem, type real code, run the tests, then name the complexity.\n\n'
+          'Problems: play everything (Random), or pick the kinds you want to drill. '
+          'If too few rooms match, related problems fill the run.\n\n'
           'Lose every life and the run ends. Everything you missed is shown at the end.',
       actions: [('GOT IT', true, Icons.check_rounded)],
     );
@@ -156,6 +260,8 @@ class _BreachHomeScreenState extends State<BreachHomeScreen> {
               _DifficultyRow(d: d, selected: _diff == d, onTap: () => setState(() => _diff = d), flavor: flavor),
               const SizedBox(height: 8),
             ],
+            const SizedBox(height: 14),
+            _problems(t, canCode),
           ]),
         ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.05),
         const SizedBox(height: 22),

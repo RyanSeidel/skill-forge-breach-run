@@ -31,21 +31,30 @@ Run it: `flutter run -d windows`
 
 Planned features, built one item at a time.
 
-- [ ] **Choose problem types before a run.** A "Problems" section on the
+- [x] **Choose problem types before a run.** A "Problems" section on the
   setup screen, under Language and Difficulty, saved like they are.
+  (Done: `lib/breach/problem_filter.dart`; tests in
+  `test/problem_filter_test.dart`.)
   - **Random (all)** is the default and works like today.
-  - **Coding:** on or off, plus topic chips (Arrays, Trees, DP, Graphs...) to
-    drill one weak spot.
-  - **Interview:** System design, Behavioral, AI code review, Break it.
+  - **Coding:** an "All" chip plus 9 topic families (the same as the
+    `algos_*.py` files): Arrays & hashing, Stacks & binary search, Linked
+    lists & design, Trees & tries, Heaps & greedy, Graphs, Backtracking,
+    Dynamic programming, Math & bits. Turned off when no compiler is found.
+  - Tapping a chip while on Random picks only that kind (a drill). Tapping
+    more adds them. Un-picking the last one goes back to Random.
+  - **Interview:** System design, OOP design, Behavioral, AI code review,
+    Break it.
   - **Quick fire:** Big-O, Predict output, Spot the bug, SQL, Git/Linux,
     Security, APIs, Concurrency, Language trivia.
-  - The chips show a live room count ("23 rooms match"). A run needs 12 rooms
-    plus a boss. If too few rooms match, the rest are filled with related
-    problems: Tries gets Trees and BST rooms, Behavioral gets AI review and
-    Break it, SQL gets APIs and Concurrency. A note at the start of the run
-    says what was added.
-  - Bosses: add one boss per group (coding, interview, quick fire) so a
-    narrow run still ends with a matching boss.
+  - A live line under the chips shows how many rooms match. A run needs 12
+    rooms plus a boss. If too few match, related kinds are added one at a
+    time, closest first (each kind lists its neighbors): Behavioral gets AI
+    code review and Break it, SQL gets APIs and Security. A note before the
+    run starts says what was added.
+  - Only code picked: every room is code. No code picked: none is.
+  - Bosses: the three bosses already cover one group each (Mock Interview:
+    coding, Scale: interview, LRU: quick fire). The boss whose stages best
+    match the picks is chosen.
   - Rewards stay the same for every run.
 - [ ] **Build mode, step 1 (code preview and notes).** For rusty coders: put
   the solution together one line at a time instead of typing it.
@@ -75,7 +84,8 @@ Planned features, built one item at a time.
   `1 in seen? yes -> returns True`. The generator computes the trace offline
   from the Python solution, so it is always correct. C++ reuses the same
   values. Start with the most common problems.
-- [ ] Java: the setup screen offers it, but the code runner can't run Java
-  yet. Either add Java support or hide the option.
+- [ ] Java: the setup screen already shows it as "coming soon" and turned
+  off. To finish it, add Java to the code runner and Java versions of the
+  rooms.
 - [ ] Later idea: a "fade" version. The second time you see a problem, some
   lines are blanks you type yourself instead of choices.
