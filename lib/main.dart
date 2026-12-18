@@ -16,6 +16,7 @@ Future<void> main() async {
   await ThemeController.load(); // restore the player's saved theme
   runApp(ForgeApp(
     title: 'Skill Forge: Breach Run',
+    soundButton: true,
     home: shotsEnabled
         ? await buildShot()
         : LoadingScreen(

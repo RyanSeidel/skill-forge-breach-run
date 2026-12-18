@@ -11,6 +11,9 @@ Merchant between rooms.
   - `algos_*.py` + `gen_algos.py` write the 103 algorithm rooms, and
     `verify_algos.py` checks every solution passes and every starter fails.
 - Code rooms need Python and/or a C++ compiler on the PC (Windows app).
+- Music: the note button in the top-right corner of every screen mutes or
+  unmutes the music at any time, even mid-run, and the choice is saved.
+  Settings on the home screen has the music and sound-effect volumes.
 
 The look and feel (themes, backgrounds, music, buttons) comes from the shared
 [`forge_ui`](../skill-forge-ui) package, which must sit next to this folder:
